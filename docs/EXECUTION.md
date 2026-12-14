@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G4 Sharing and access (G3 complete, tagged `g3-editor`) |
-| Next task | G4-01 — `getAccess()` unit tests (the function already exists from G3-01; add tests for owner/editor/viewer/null + capabilities) |
+| Active gate | G4 Sharing and access (G4-01 done) |
+| Next task | G4-02 — share service + API (`/api/documents/[id]/shares`; owner only; AC-11, 12, 15, 16) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 16 tests) |
+| Last `npm run verify` | green (2026-12-14, 26 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -134,7 +134,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 
 ### G4 — Sharing and access
 
-- [ ] **G4-01** `getAccess()` + unit tests
+- [x] **G4-01** `getAccess()` + unit tests
   - Files: `src/server/services/access.ts`, `tests/access.test.ts`
   - Done when: returns owner / editor / viewer / null; tests cover all four plus capability checks (canEdit, canShare) (R17)
   - Verify: `npm test`
@@ -229,6 +229,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-03: editor page + TipTap editor + toolbar per wireframe ③ (Bold/Italic/Underline, H1–H3, lists, undo/redo, shortcuts, aria-labels); New document now opens the editor; checked in the browser as Alice and Carol | Accepted. Changed: StarterKit trimmed (no link/code/blockquote/strike/rule) so the schema stays small; viewer gets a disabled toolbar and non-editable content now (banner still G4-05) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-04: editable title (`DocumentTitle`) + `DocumentEditor` shell that owns title/`updatedAt`; checked in the browser as Alice, Bob (editor), Carol (viewer) | Accepted. Rejected/fixed: my first version saved the discarded edit on Escape (blur ran with a stale value) — caught in the browser test, fixed with a `cancelled` ref | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-05: `useAutosave` (debounced content save, one serialized queue shared with title saves, status, retry, conflict, flush on Back/tab hidden, leave warning) + `SaveStatus`; `DocumentTitle` no longer calls the API; tested in the browser: AC-4, AC-5, AC-6, title+typing interleave, Back flush, viewer | Accepted. Changed: Reload button had to bypass my own leave warning (found while reasoning about real-browser behavior) — added `reload()` to the hook | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G4-01: `tests/access.test.ts` — 10 tests of `getAccess()` and `canEdit/canDelete/canShare` against an in-memory libSQL DB built from the real schema; pushed G3 commits + `g3-editor` tag first | Accepted. Verified the tests can fail: two deliberate mutations of `access.ts` (shares leaking across documents; editor allowed to delete) were each caught, then the file was restored | — |
 
 ## 4. Issues & decisions
 
@@ -263,3 +264,5 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Explicit Reload must not trigger the leave warning | In the conflict state the unsaved-changes `beforeunload` is active, so a real browser would prompt on a deliberate click | Hook exposes `reload()` which sets a `leaving` ref the warning checks | — |
 | 2026-12-14 | No automated test for `useAutosave` | Vitest runs in `node` with no DOM / React testing setup; adding one is a new dependency | Covered by the browser scenarios above; the server-side stale-save logic is covered by the API checks (G3-01). Candidate for G6 if time allows | — |
 | 2026-12-14 | Status text is "Couldn't save" + Retry button (no em dash) | Matches AC-5 wording ("Couldn't save" with a retry action) | Kept | — |
+| 2026-12-14 | `getAccess` tested against a real in-memory DB, not mocks | The logic is SQL (owner lookup + share lookup); a mock would test nothing | `pushSQLiteSchema` from `drizzle-kit/api` applies the real schema to `:memory:`; no table definitions duplicated in tests. `DATABASE_URL` is set before a dynamic import of the client | — |
+| 2026-12-14 | R17 (at least one meaningful automated test) is now met | `access.test.ts` covers the central access policy | Import tests (G5-01) add a second | — |

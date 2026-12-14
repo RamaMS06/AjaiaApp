@@ -1,0 +1,16 @@
+$ npx vitest run --reporter=verbose tests/access.test.ts
+ RUN  v5.1.2 /Users/p-rama.msugiyanto/Documents/AjaiaApp
+ ✓ tests/access.test.ts > getAccess > returns owner for the document's owner 1ms
+ ✓ tests/access.test.ts > getAccess > returns editor and viewer for shared users 1ms
+ ✓ tests/access.test.ts > getAccess > returns null for a user with no share 0ms
+ ✓ tests/access.test.ts > getAccess > returns null for a document that does not exist 0ms
+ ✓ tests/access.test.ts > getAccess > does not leak a share on one document to another 1ms
+ ✓ tests/access.test.ts > getAccess > lets ownership win over a share row for the same user 0ms
+ ✓ tests/access.test.ts > getAccess > reflects a role change and a revocation immediately 3ms
+ ✓ tests/access.test.ts > capabilities > owner 0ms
+ ✓ tests/access.test.ts > capabilities > editor 0ms
+ ✓ tests/access.test.ts > capabilities > viewer 0ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  20:36:32
+   Duration  624ms (tests 98%, import 1%, transform 1%, worker 1%)
