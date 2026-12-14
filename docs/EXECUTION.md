@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G6 closed; G7 written except the owner's items (G7-04 video, G7-06 package) |
-| Next task | (1) **Before submitting:** run `db:push` and `db:seed` against production Turso, deploy (`npx vercel --prod`), then check presence with two browsers on the live URL; if that is not done, remove the presence lines from `README.md`, `SUBMISSION.md` and `ARCHITECTURE.md`. (2) Owner: G7-04 record the video (3–5 min, unlisted) and put the URL in `VIDEO_URL.txt`; G7-06 zip and Drive folder. (3) Optional: production `db:reset` for clean demo data. (4) Tag `g6-release` / `g7-submission` |
+| Active gate | G6 closed and tagged `g6-release` (local, not pushed); G7 written except the owner's items (G7-04 video, G7-06 package) |
+| Next task | (1) **Before submitting:** run `db:push` and `db:seed` against production Turso, deploy (`npx vercel --prod`), then check presence with two browsers on the live URL; if that is not done, remove the presence lines from `README.md`, `SUBMISSION.md` and `ARCHITECTURE.md`. (2) Owner: G7-04 record the video (3–5 min, unlisted) and put the URL in `VIDEO_URL.txt`; G7-06 zip and Drive folder. (3) Optional: production `db:reset` for clean demo data. (4) Tag `g7-submission` once the live site, video and package are final. `VIDEO_URL.txt` does not exist yet (owner, G7-04); `SUBMISSION.md` points to it. Push tags with `git push origin --tags` |
 | Blockers | Production schema (`document_presence`) and the two new seed users are not on production Turso yet; presence is browser-checked locally only |
 | Last `npm run verify` | green (2026-12-14, 75 tests) |
 | Last agent / tool | Claude Code |
