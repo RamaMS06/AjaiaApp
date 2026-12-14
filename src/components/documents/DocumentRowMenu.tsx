@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Spinner } from "@/components/ui/spinner";
 import { fetchApi } from "@/lib/fetchApi";
 
 type DocumentRowMenuProps = {
@@ -79,6 +80,7 @@ export function DocumentRowMenu({ documentId, title }: DocumentRowMenuProps) {
               Cancel
             </Button>
             <Button variant="destructive" disabled={pending} onClick={deleteDocument}>
+              {pending && <Spinner />}
               {pending ? "Deleting…" : "Delete"}
             </Button>
           </DialogFooter>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { fetchApi } from "@/lib/fetchApi";
 
 export function NewDocumentButton() {
@@ -33,7 +34,7 @@ export function NewDocumentButton() {
 
   return (
     <Button onClick={createDocument} disabled={pending}>
-      <PlusIcon data-icon="inline-start" />
+      {pending ? <Spinner /> : <PlusIcon data-icon="inline-start" />}
       {pending ? "Creating…" : "New document"}
     </Button>
   );

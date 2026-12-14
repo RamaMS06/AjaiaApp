@@ -1,7 +1,5 @@
+import { PageLoading } from "@/components/PageLoading";
+
 export default function EditorLoading() {
-  return (
-    <p role="status" className="p-6 text-sm text-muted-foreground">
-      Loading document…
-    </p>
-  );
+  return <PageLoading label="Opening document…" />;
 }

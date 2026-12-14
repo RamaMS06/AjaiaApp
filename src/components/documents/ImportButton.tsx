@@ -6,6 +6,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { IMPORT_EXTENSIONS, IMPORT_MAX_BYTES } from "@/lib/contracts";
+import { Spinner } from "@/components/ui/spinner";
 import { fetchApi } from "@/lib/fetchApi";
 
 export function ImportButton() {
@@ -44,7 +45,7 @@ export function ImportButton() {
   return (
     <div className="flex items-center gap-2">
       <Button variant="outline" onClick={() => input.current?.click()} disabled={pending}>
-        <UploadIcon data-icon="inline-start" />
+        {pending ? <Spinner /> : <UploadIcon data-icon="inline-start" />}
         {pending ? "Importing…" : "Import"}
       </Button>
       <span className="text-xs text-muted-foreground">.md, .txt · max 1 MB</span>

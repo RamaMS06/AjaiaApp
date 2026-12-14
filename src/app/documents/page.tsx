@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Brand } from "@/components/Brand";
 import { DocumentList } from "@/components/documents/DocumentList";
 import { ImportButton } from "@/components/documents/ImportButton";
 import { NewDocumentButton } from "@/components/documents/NewDocumentButton";
@@ -24,7 +25,7 @@ async function Dashboard() {
   return (
     <>
       <header className="flex items-center justify-between border-b px-6 py-3">
-        <span className="font-semibold">Ajaia Docs</span>
+        <Brand />
         <div className="flex items-center gap-3">
           <RoleSummary counts={roles} />
           <UserMenu user={user} />

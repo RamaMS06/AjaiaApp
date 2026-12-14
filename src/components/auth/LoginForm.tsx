@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { fetchApi } from "@/lib/fetchApi";
 import { RoleSummary } from "@/components/documents/RoleSummary";
 import type { RoleCounts } from "@/lib/contracts";
 import type { User } from "@/server/db/schema";
@@ -20,17 +22,21 @@ export function LoginForm({ users }: LoginFormProps) {
   async function continueAs(event: React.FormEvent) {
     event.preventDefault();
     setPending(true);
-    const response = await fetch("/api/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: selectedId }),
-    });
-    if (!response.ok) {
-      const body = await response.json().catch(() => null);
-      toast.error(body?.error?.message ?? "Couldn't sign in");
+    const result = await fetchApi(
+      "/api/session",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: selectedId }),
+      },
+      "Couldn't sign in",
+    );
+    if (!result.ok) {
+      toast.error(result.message);
       setPending(false);
       return;
     }
+    // The button keeps its spinner until the dashboard has rendered.
     router.push("/documents");
     router.refresh();
   }
@@ -65,7 +71,13 @@ export function LoginForm({ users }: LoginFormProps) {
         ))}
       </fieldset>
       <Button type="submit" disabled={pending || !selectedId}>
-        {pending ? "Signing in…" : "Continue"}
+        {pending ? (
+          <>
+            <Spinner /> Signing in…
+          </>
+        ) : (
+          "Continue"
+        )}
       </Button>
     </form>
   );

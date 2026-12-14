@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { Brand } from "@/components/Brand";
+import { PageLoading } from "@/components/PageLoading";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { getCurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db/client";
@@ -20,10 +22,12 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
       <div className="text-center">
-        <h1 className="text-2xl font-semibold">Ajaia Docs</h1>
-        <p className="text-sm text-muted-foreground">Demo app · no password required</p>
+        <h1 className="flex justify-center">
+          <Brand size="lg" />
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">Demo app · no password required</p>
       </div>
-      <Suspense fallback={<p className="text-center text-sm text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageLoading label="Loading…" />}>
         <SeededUsers />
       </Suspense>
     </main>
