@@ -77,15 +77,22 @@ export async function getDocument(userId: string, documentId: string): Promise<D
   if (!role) throw new NotFoundError("Document not found");
 
   const [row] = await db
-    .select({ ...summaryColumns, contentJson: documents.contentJson })
+    .select({
+      ...summaryColumns,
+      ownerId: users.id,
+      ownerEmail: users.email,
+      ownerColor: users.color,
+      contentJson: documents.contentJson,
+    })
     .from(documents)
     .innerJoin(users, eq(users.id, documents.ownerId))
     .where(eq(documents.id, documentId))
     .limit(1);
   if (!row) throw new NotFoundError("Document not found");
 
-  const { contentJson, ...summary } = row;
-  return { ...toSummary(summary, role), content: JSON.parse(contentJson) };
+  const { contentJson, ownerId, ownerEmail, ownerColor, ...summary } = row;
+  const owner = { userId: ownerId, name: row.ownerName, email: ownerEmail, color: ownerColor };
+  return { ...toSummary(summary, role), owner, content: JSON.parse(contentJson) };
 }
 
 export async function updateDocument(

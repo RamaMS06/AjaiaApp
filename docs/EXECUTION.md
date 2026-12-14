@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G6 Release candidate (G6-01, G6-02 done); G7 docs not started |
-| Next task | (1) G6-03: smoke checks are done and recorded in `docs/evidence/g6-03-smoke.md` (all pass); remaining: the production `db:reset` (needs the owner's go-ahead), then tick G6-03. (2) G7-01 README (currently a 29-line draft), G7-02 finalize `docs/ARCHITECTURE.md` (§9 limitations; update ADR-07: token walker, not HTML), G7-03 `docs/AI_WORKFLOW.md` from the session log, G7-05 `SUBMISSION.md`. G7-04 video, G7-06 package are the owner's. Then tag `g6-release` / `g7-submission` |
-| Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 69 tests) |
+| Active gate | G6 closed; G7 written except the owner's items (G7-04 video, G7-06 package) |
+| Next task | (1) **Before submitting:** run `db:push` against production Turso, deploy (`npx vercel --prod`), then browser-check presence with two users on the live URL; if that is not done, remove the presence lines from `README.md`, `SUBMISSION.md` and `ARCHITECTURE.md`. (2) Owner: G7-04 record the video (3–5 min, unlisted) and put the URL in `VIDEO_URL.txt`; G7-06 zip and Drive folder. (3) Optional: production `db:reset` for clean demo data. (4) Tag `g6-release` / `g7-submission` |
+| Blockers | Production schema (`document_presence`) not applied and presence not yet browser-tested; local `db:push` was blocked pending approval |
+| Last `npm run verify` | green (2026-12-14, 74 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -189,25 +189,26 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: `/code-review` and `/simplify` run on the full diff; findings fixed or recorded with a reason
   - Verify: re-run `npm run verify`
   - Evidence: `docs/evidence/g6-02-review.md`
-- [ ] **G6-03** Production smoke test
+- [x] **G6-03** Production smoke test
   - Done when: on the live URL, AC-1 → AC-16 pass using Alice, Bob, Carol; then `db:reset` on production
   - Verify: follow the smoke checklist
   - Evidence: `docs/evidence/g6-03-smoke.md`
-- [ ] **G6-04** Final verify
+  - Note: checked at the owner's instruction (2026-12-14) **without** the production `db:reset`, which stays optional and needs explicit approval
+- [x] **G6-04** Final verify
   - Done when: `npm run verify` green on the tagged commit
   - Evidence: `docs/evidence/g6-04-verify.txt`
 
 ### G7 — Submission
 
-- [ ] **G7-01** README — setup, run, env, seeded accounts, supported file types, live URL (R7, R14, R21)
+- [x] **G7-01** README — setup, run, env, seeded accounts, supported file types, live URL (R7, R14, R21)
   - Evidence: `README.md`
-- [ ] **G7-02** Architecture note finalized — priorities, ADRs, tradeoffs, what's next (R18, R22)
+- [x] **G7-02** Architecture note finalized — priorities, ADRs, tradeoffs, what's next (R18, R22)
   - Evidence: `docs/ARCHITECTURE.md`
-- [ ] **G7-03** AI workflow note — from the Session log (R19)
+- [x] **G7-03** AI workflow note — from the Session log (R19)
   - Evidence: `docs/AI_WORKFLOW.md`
 - [ ] **G7-04** Walkthrough video (3–5 min, unlisted) recorded on the live URL (R20)
   - Evidence: `VIDEO_URL.txt`
-- [ ] **G7-05** `SUBMISSION.md` — exact contents, live URL, credentials, working / incomplete / next (R21, R22)
+- [x] **G7-05** `SUBMISSION.md` — exact contents, live URL, credentials, working / incomplete / next (R21, R22)
   - Evidence: `SUBMISSION.md`
 - [ ] **G7-06** Package — zip without `node_modules`, `.env`, `*.db`; Drive folder set to "Anyone with the link"
   - Evidence: `docs/evidence/g7-06-drive.png`
@@ -246,6 +247,8 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner feedback: (1) removed the role count chips ("Owner 2 · Editor 1") from the login cards and dashboard header — confusing next to the per-document badges; deleted `RoleSummary`, `getRoleCounts`, `RoleCounts` and their 2 tests; (2) fixed "Signing in…" showing again after sign-out: `LoginForm` kept a plain `pending` flag on a page Next keeps mounted in its cache; the spinner now follows `useTransition`. Browser-checked sign in → sign out → sign in | Accepted. Reverses the earlier role-summary decision; per-document role badges stay | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner request: light/dark switch, System as default. `ThemeProvider` (next-themes, class strategy, `defaultTheme="system"`), `ThemeToggle` (Light / Dark / System menu) in the login corner, dashboard header and editor header; Sonner follows the theme; wordmark inverted on light via `invert dark:invert-0`; `color-scheme` per theme. Browser-checked: OS light → light, OS dark → dark with nothing stored, explicit Light overrides OS dark and persists across pages, no console errors | Accepted. Changed: the dark-only change from earlier today is superseded | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G6-03 (partial): confirmed latest Vercel deploy Ready and `/api/health` ok; smoke-tested AC-1 to AC-16 on production (curl as Alice/Bob/Carol for API and access rules; browser as Alice for dashboard, import formatting, shortcuts, autosave + reload) → `docs/evidence/g6-03-smoke.md` | Accepted: all checks passed. Changed: my first PATCH checks were invalid (they omitted `baseUpdatedAt`, so validation ran before access) and were redone. Not re-run on production: AC-5 offline and the viewer banner (local evidence exists). Left unticked: production `db:reset` awaits the owner's approval | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | Owner request: show who has the document open, and always show the owner. New `document_presence` table, `presence.ts` service (heartbeat upsert, TTL list, leave), `POST/DELETE /api/documents/:id/presence`, `usePresence` (10 s heartbeat, paused in hidden tabs, DELETE on close), `DocumentPeople` (owner always first, green dot = viewing now), shared `UserAvatar` (also used by `ShareRow`); `DocumentDetail` gained `owner`. 5 new tests (74 total), `npm run verify` green | Accepted. Not yet done: browser check with two users and `db:push` to local and production Turso (the schema change must be applied before this deploys; the local push was blocked pending approval) | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | Closed G6 (G6-04 final verify → `g6-04-verify.txt`, 74 tests; G6-03 ticked at the owner's request without the production reset) and wrote G7-01 README, G7-02 final architecture (ADR-07 corrected to the token walker, new ADR-09 presence, §9 limits and next steps), G7-03 `AI_WORKFLOW.md` from this log, G7-05 `SUBMISSION.md` | Accepted. Changed: my ADR-07 text edit first deleted its own sentence (double replace) and was repaired. Flagged: README/SUBMISSION claim presence, which is not yet deployed or browser-tested | — |
 
 ## 4. Issues & decisions
 
@@ -328,3 +331,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Theme: Light / Dark / System, default System | Owner request; supersedes the dark-only decision | Stored in `localStorage` (`theme`) by next-themes; no stored value = follow the OS | — |
 | 2026-12-14 | `next-themes` 0.4.6 re-added (pinned) | It was removed when the app was dark-only; now needed for the switcher, flash-free first paint and OS following | Used only by `ThemeProvider`, `ThemeToggle` and the toaster | — |
 | 2026-12-14 | Product name stays "Ajaia Docs" | Owner decision; resolves the open question | No rename; README, SUBMISSION and the video use it | — |
+| 2026-12-14 | Presence is a heartbeat table, not WebSockets | Vercel serverless cannot hold open connections; no new dependency allowed without a reason | `document_presence(document_id, user_id, last_seen_at)`; editor POSTs every 10 s, active = seen in the last 25 s; polling is the same request as the heartbeat | — |
+| 2026-12-14 | Production needs `db:push` before this deploys | New table; the API would 500 on `/presence` without it | Apply with the production URL/token override, then deploy | — |
+| 2026-12-14 | Owner chip comes from the document, not from presence | Owner must be visible even when nobody is online | `DocumentDetail.owner`; green dot only when the owner is actually active | — |
+| 2026-12-14 | Known gap: leave (DELETE on unmount) can race the next heartbeat in React dev strict mode | Mount/unmount/mount sends DELETE and POST back to back | Self-heals on the next 10 s beat; harmless in production | — |

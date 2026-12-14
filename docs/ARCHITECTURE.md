@@ -1,6 +1,6 @@
 # Ajaia Docs — Architecture Note
 
-> Status: **draft (G1)**. Finalized at G7. Requirements and acceptance criteria are
+> Status: **final (G7)**. Requirements and acceptance criteria are
 > in `docs/PLAN.md`; this file explains **how** the app is built and **why**.
 
 ## 1. What I prioritized and why
@@ -64,13 +64,18 @@
 
 ### ADR-07 — Import `.md` / `.txt` as new documents
 - **Context:** upload must be product-relevant; `.docx` parsing adds risk.
-- **Decision:** server-side conversion: Markdown → HTML (`marked`) → TipTap JSON; plain text → paragraphs. Max 1 MB, extension and MIME validated. The original file is not stored.
+- **Decision:** server-side conversion. Markdown tokens (`marked`) are walked directly into TipTap JSON (no HTML step, so no DOM is needed on the server); plain text becomes paragraphs. Max 1 MB, extension and MIME validated. The original file is not stored.
 - **Consequences:** no blob storage needed; formatting preserved for common Markdown. `.docx` is a possible extension.
 
 ### ADR-08 — No global client state
 - **Context:** the server is the source of truth; the UI is small.
 - **Decision:** Server Components for lists, TipTap for editor state, a `useAutosave` hook, local `useState` for dialogs, `router.refresh()` after mutations.
 - **Consequences:** less code and fewer sync bugs; no Redux/Zustand.
+
+### ADR-09 — Presence via heartbeat table, not WebSockets
+- **Context:** the brief lists "real-time collaboration indicators" as an optional stretch; Vercel serverless cannot hold open connections.
+- **Decision:** `document_presence(document_id, user_id, last_seen_at)`. The open editor POSTs a heartbeat every 10 s (paused in hidden tabs, DELETE on close); a person is "active" if seen in the last 25 s. The same response returns the active list, so there is no separate polling.
+- **Consequences:** no new dependency, works on the free tier, ~10 s latency. Not real-time cursors or live content sync.
 
 ## 4. Data model
 
@@ -95,6 +100,12 @@ document_shares
   role         text  ('viewer' | 'editor')
   created_at   integer (timestamp)
   PRIMARY KEY (document_id, user_id)
+
+document_presence
+  document_id   text FK → documents.id (cascade delete)
+  user_id       text FK → users.id
+  last_seen_at  integer (timestamp, ms)
+  PRIMARY KEY (document_id, user_id)
 ```
 
 ## 5. API
@@ -118,6 +129,8 @@ Errors always use `{ "error": { "code": string, "message": string } }`.
 | POST | `/api/documents/:id/shares` | owner | Share by email + role (rejects unknown email, self, duplicate) |
 | PATCH | `/api/documents/:id/shares/:userId` | owner | Change a collaborator's role |
 | DELETE | `/api/documents/:id/shares/:userId` | owner | Revoke access |
+| POST | `/api/documents/:id/presence` | any role | Heartbeat; returns who has the document open |
+| DELETE | `/api/documents/:id/presence` | any role | Leave (editor closed) |
 | GET | `/api/documents/:id/share-candidates?q=` | owner | People who can still be added (name or email match, max 5); powers the share dialog's search |
 
 Status codes: 400 validation · 401 not signed in · 403 insufficient role · 404 not found or no access · 409 stale save · 413 file too large · 415 unsupported file type.
@@ -129,17 +142,17 @@ src/
   app/                 pages + api/ route handlers
   components/
     ui/                shadcn/ui primitives
-    editor/            Editor, Toolbar, DocumentTitle, SaveStatus
-    documents/         DocumentList, ImportButton
-    sharing/           ShareDialog
+    editor/            Editor, Toolbar, DocumentTitle, SaveStatus, DocumentPeople
+    documents/         DocumentList, ImportButton, DocumentRowMenu
+    sharing/           ShareDialog, ShareRow, UserSearchInput
   server/              server-only: never imported by client code
     db/                schema, client, seed
-    services/          documents, shares, import, access
+    services/          documents, shares, import, access, presence
     auth/              session (requireUser)
     errors.ts          AppError hierarchy
   lib/                 contracts.ts (zod), utils
-  hooks/               useAutosave
-tests/                 access.test.ts, import.test.ts
+  hooks/               useAutosave, usePresence, useShareCandidates
+tests/                 access, shares, import, documents, presence, token, errors
 samples/               example .md / .txt files
 docs/                  ASSIGNMENT, PLAN, EXECUTION, ARCHITECTURE, AI_WORKFLOW, evidence/
 ```
@@ -204,4 +217,22 @@ docs/                  ASSIGNMENT, PLAN, EXECUTION, ARCHITECTURE, AI_WORKFLOW, e
 
 ## 9. Known limitations and next steps
 
-_To be completed at G7 (what works, what is incomplete, what I would build next with 2–4 more hours)._
+**Works end to end (live):** create, rename, rich-text edit, autosave, reload; `.md`/`.txt` import; share / change role / revoke with owned-vs-shared dashboard; viewer mode; 404-not-403 for no access; stale-save conflict; delete; theme switch; owner and active-viewer avatars in the editor header.
+
+**Deliberately not built:** real authentication, real-time content sync (CRDT), comments, version history, export, `.docx` import, images and tables, search, folders.
+
+**Known limitations**
+- Mocked auth: anyone can continue as any seeded user, and the login page lists them. Acceptable for a demo; `requireUser()` is the seam for real auth.
+- Last write wins with a conflict message, not a merge: two people typing at once will hit a "reload to continue" prompt.
+- The editor stays editable after an owner demotes or revokes the user mid-session; the server rejects the writes (403/404), but the UI does not react until reload.
+- Presence is polled (~10 s) and shows who is here, not where they are typing.
+- The original uploaded file is not stored; unsupported Markdown (links, code, tables) degrades to text.
+- No automated DOM/component tests (Vitest runs in `node`); UI behaviour was checked manually in a browser and recorded in `docs/evidence/`.
+- A collaborator cannot leave a shared document on their own.
+
+**With 2–4 more hours**
+1. Real-time editing with Yjs + a collaboration provider, replacing last-write-wins.
+2. Revoke / demotion pushed to open editors (reuse the presence poll).
+3. Playwright smoke test of the main flow in CI.
+4. `.docx` import and Markdown export.
+5. "Leave document" for collaborators; version history.

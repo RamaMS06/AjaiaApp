@@ -46,6 +46,21 @@ export const documentShares = sqliteTable(
   (table) => [primaryKey({ columns: [table.documentId, table.userId] })],
 );
 
+/** One row per person per document; `last_seen_at` is refreshed by the editor's heartbeat. */
+export const documentPresence = sqliteTable(
+  "document_presence",
+  {
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    lastSeenAt: timestamp("last_seen_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.documentId, table.userId] })],
+);
+
 export type User = typeof users.$inferSelect;
 export type DocumentRow = typeof documents.$inferSelect;
 export type DocumentShare = typeof documentShares.$inferSelect;

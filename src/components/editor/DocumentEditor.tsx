@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import type { DocumentDetail } from "@/lib/contracts";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShareButton } from "@/components/sharing/ShareButton";
+import { usePresence } from "@/hooks/usePresence";
 import { useAutosave, type TitleResult } from "@/hooks/useAutosave";
+import { DocumentPeople } from "./DocumentPeople";
 import { DocumentTitle } from "./DocumentTitle";
 import { Editor } from "./Editor";
 import { SaveStatus } from "./SaveStatus";
@@ -14,10 +16,12 @@ import { SaveStatus } from "./SaveStatus";
 type DocumentEditorProps = {
   document: DocumentDetail;
   editable: boolean;
+  currentUserId: string;
 };
 
-export function DocumentEditor({ document, editable }: DocumentEditorProps) {
+export function DocumentEditor({ document, editable, currentUserId }: DocumentEditorProps) {
   const router = useRouter();
+  const activeViewers = usePresence(document.id);
   const autosave = useAutosave({
     documentId: document.id,
     initial: { title: document.title, updatedAt: document.updatedAt },
@@ -50,7 +54,12 @@ export function DocumentEditor({ document, editable }: DocumentEditorProps) {
             onReload={autosave.reload}
           />
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-3">
+          <DocumentPeople
+            owner={document.owner}
+            activeViewers={activeViewers}
+            currentUserId={currentUserId}
+          />
           {document.role === "owner" && (
             <ShareButton documentId={document.id} title={autosave.title} />
           )}

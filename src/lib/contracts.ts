@@ -63,7 +63,16 @@ export const documentSummarySchema = z.object({
 });
 export type DocumentSummary = z.infer<typeof documentSummarySchema>;
 
+export const personSchema = z.object({
+  userId: z.string(),
+  name: z.string(),
+  email: z.string(),
+  color: z.string(),
+});
+export type Person = z.infer<typeof personSchema>;
+
 export const documentDetailSchema = documentSummarySchema.extend({
+  owner: personSchema,
   content: z.record(z.string(), z.unknown()),
 });
 export type DocumentDetail = z.infer<typeof documentDetailSchema>;
@@ -85,14 +94,7 @@ export type AddShareBody = z.infer<typeof addShareBodySchema>;
 export const updateShareBodySchema = z.object({ role: shareRoleSchema });
 export type UpdateShareBody = z.infer<typeof updateShareBodySchema>;
 
-const personSchema = z.object({
-  userId: z.string(),
-  name: z.string(),
-  email: z.string(),
-  color: z.string(),
-});
-
-export type ShareCandidate = z.infer<typeof personSchema>;
+export type ShareCandidate = Person;
 
 /** `q` matches name or email; empty returns the first few people who can still be added. */
 export const shareCandidateQuerySchema = z.object({ q: z.string().trim().max(100).default("") });
@@ -108,6 +110,16 @@ export const shareListSchema = z.object({
   shares: z.array(shareEntrySchema),
 });
 export type ShareList = z.infer<typeof shareListSchema>;
+
+// ---- Presence ----
+
+/** People who have the document open right now (heartbeat seen recently). */
+export const presenceListSchema = z.object({ viewers: z.array(personSchema) });
+export type PresenceList = z.infer<typeof presenceListSchema>;
+
+export const PRESENCE_HEARTBEAT_MS = 10_000;
+/** A person counts as active for this long after their last heartbeat (a missed beat or two). */
+export const PRESENCE_TTL_MS = 25_000;
 
 // ---- Import ----
 

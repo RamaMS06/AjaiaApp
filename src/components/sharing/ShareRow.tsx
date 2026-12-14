@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import type { ShareEntry, ShareRole } from "@/lib/contracts";
 import { RoleSelect } from "./RoleSelect";
@@ -13,11 +13,7 @@ type ShareRowProps = {
 export function ShareRow({ entry, disabled, onChangeRole, onRemove }: ShareRowProps) {
   return (
     <li className="flex items-center gap-2">
-      <Avatar size="sm">
-        <AvatarFallback style={{ backgroundColor: entry.color, color: "white" }}>
-          {entry.name.slice(0, 1)}
-        </AvatarFallback>
-      </Avatar>
+      <UserAvatar name={entry.name} color={entry.color} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{entry.name}</p>
         <p className="truncate text-xs text-muted-foreground">{entry.email}</p>
