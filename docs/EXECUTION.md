@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G4 Sharing and access (G4-01 to G4-05 done) |
-| Next task | G5-01 — Import converter + tests (then tag `g4-sharing`) |
+| Active gate | G5 File import (G5-01 done) |
+| Next task | G5-02 — Import API (multipart upload, extension / MIME / 1 MB checks) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 34 tests) |
+| Last `npm run verify` | green (2026-12-14, 46 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -162,7 +162,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 
 ### G5 — File import
 
-- [ ] **G5-01** Import converter + tests
+- [x] **G5-01** Import converter + tests
   - Files: `src/server/services/import.ts`, `tests/import.test.ts`, `samples/*`
   - Done when: `.md` → TipTap JSON keeps headings, lists, bold, italic; `.txt` → paragraphs; title from first heading or filename (AC-7, AC-8)
   - Verify: `npm test`
@@ -234,6 +234,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-03: no code change needed — `documents.ts` already routes every operation through `getAccess()` (done in G3-01). Curl-checked as Carol/Bob/Alice after `db:reset`: no access → 404 on get/update/delete (same body as a nonexistent id), viewer write/delete → 403, editor delete/share → 403, revoke → 404 + empty list | Accepted. Changed: first dev-server start used the wrong port flag (`npm run dev -p`); restarted with `npx next dev -p 3111`; DB reset again afterwards so seed data is clean | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-04: `ShareDialog` (+ `ShareRow`, `RoleSelect`) per ARCHITECTURE §7 share-dialog wireframe; owner-only Share button in the `DocumentEditor` header; checked in the browser as Alice (list, unknown / self / duplicate errors inline, add, change role, remove, DB confirmed each time) and as Bob (no button) | Accepted. Changed: native `<select>` for roles instead of a new shadcn component (no new dependency, built-in a11y) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-05: "View only" banner in `DocumentEditor` for non-editors (dashboard sections and badges were already done in G3-02); checked as Bob (dashboard: Owner / Editor / Viewer badges; Private notes shared as viewer → banner, disabled toolbar, read-only content, no Share button) | Accepted. Changed: shared Alice's Private notes with Bob via the API just for the test, then `db:reset` | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G5-01: `src/server/services/import.ts` (`convertMarkdown`, `convertPlainText`), `samples/notes.md` + `samples/plain.txt`, `tests/import.test.ts` (12 tests, incl. loading the output into the real TipTap schema); mutation-checked (H3 clamp) | Accepted. Changed: walks `marked` tokens instead of Markdown → HTML → JSON (ADR-07) so no DOM is needed on the server; added text-node merging and canonical mark order after the schema round-trip test showed differences; my first round-trip assertion compared a node with itself — rewritten | — |
 
 ## 4. Issues & decisions
 
@@ -278,3 +279,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Files beyond the G4-04 list: `ShareRow.tsx`, `RoleSelect.tsx`, edit to `DocumentEditor.tsx` | One component per file (§5); `RoleSelect` has two real uses (add form + each row); the button must be mounted in the editor header | Kept minimal | — |
 | 2026-12-14 | `ShareDialog` calls the API itself | It owns list state and mutations, same pattern as `NewDocumentButton`; `ShareRow` / `RoleSelect` are presentational | Kept; `router.refresh()` after role change / revoke | — |
 | 2026-12-14 | No automated test for `ShareDialog` | No DOM test setup (see earlier rows); server rules are covered by `shares.test.ts` | Manual browser checks recorded as `g4-04-share-dialog.png` | — |
+| 2026-12-14 | Import converter uses `marked` tokens, not HTML (deviates from ADR-07 wording) | `@tiptap/html` needs a DOM on the server; walking tokens is DOM-free, testable, and can only emit schema nodes | `marked` stays (already pinned); `@tiptap/html` is unused by the converter | — |
+| 2026-12-14 | Unsupported Markdown degrades, never errors | Schema is intentionally small (see StarterKit row) | Links / strikethrough keep their text; blockquotes unwrap; code blocks and raw HTML become plain paragraphs; horizontal rules are dropped; `####`+ become H3 | — |
+| 2026-12-14 | Title rule | AC-7 | First heading's plain text, else filename without extension, else "Untitled document"; max 200 chars. The heading also stays in the body | — |

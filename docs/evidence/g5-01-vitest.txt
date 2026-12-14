@@ -1,0 +1,14 @@
+ ✓ tests/import.test.ts > convertMarkdown > keeps headings, lists, bold and italic (AC-7) 20ms
+ ✓ tests/import.test.ts > convertMarkdown > nests sublists inside list items 0ms
+ ✓ tests/import.test.ts > convertMarkdown > takes the title from the first heading, else the filename 0ms
+ ✓ tests/import.test.ts > convertMarkdown > falls back to a default title when nothing usable exists 0ms
+ ✓ tests/import.test.ts > convertMarkdown > truncates long titles to 200 characters 0ms
+ ✓ tests/import.test.ts > convertMarkdown > drops raw HTML and unsupported nodes instead of emitting markup 1ms
+ ✓ tests/import.test.ts > convertMarkdown > returns one empty paragraph for an empty file 0ms
+ ✓ tests/import.test.ts > convertMarkdown > handles a UTF-8 BOM and CRLF line endings 0ms
+ ✓ tests/import.test.ts > editor schema > accepts every converted sample without dropping anything 2ms
+ ✓ tests/import.test.ts > convertPlainText > creates one paragraph per text block (AC-8) 0ms
+ ✓ tests/import.test.ts > convertPlainText > keeps single newlines as line breaks 0ms
+ ✓ tests/import.test.ts > convertPlainText > uses the filename as the title and never interprets Markdown 0ms
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
