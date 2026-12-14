@@ -1,0 +1,207 @@
+# Ajaia Docs — Execution
+
+> Where the work stands and what comes next. Living document.
+> Rules for using it: `AGENTS.md` → sections 7 and 8.
+> A task may be checked **only** when its evidence file exists.
+
+## 1. Current state
+
+| Field | Value |
+|---|---|
+| Active gate | G1 Design |
+| Next task | G1-04 — commit and tag `g0-scope`, `g1-design` |
+| Blockers | Before G2: Turso and Vercel accounts (free tier) must be created by the owner |
+| Last `npm run verify` | n/a (no app code yet) |
+| Last agent / tool | Claude Code (Opus) |
+| Updated | 2026-12-14 |
+
+### Open questions
+- _none_
+
+---
+
+## 2. Checklist
+
+Legend — **Files**: what the task may touch · **Done when**: exit criteria (AC-IDs from `docs/PLAN.md`) · **Verify**: how to check · **Evidence**: proof path under `docs/evidence/`.
+
+### G0 — Scope locked
+- [x] **G0-01** Brief captured verbatim
+  - Files: `docs/ASSIGNMENT.md`
+  - Done when: full brief present, marked read-only
+  - Verify: compare with the original brief
+  - Evidence: `docs/ASSIGNMENT.md`
+- [x] **G0-02** Plan with intent, non-goals, R-IDs, AC-IDs
+  - Files: `docs/PLAN.md`
+  - Done when: every brief requirement has an R-ID mapped to a gate
+  - Verify: read the R table against `docs/ASSIGNMENT.md`
+  - Evidence: `docs/PLAN.md`
+
+### G1 — Design ready
+- [x] **G1-01** Agent harness
+  - Files: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`
+  - Done when: read order, rules, commands, gate procedure, session protocol documented; pointers contain no rules
+  - Verify: read `AGENTS.md`
+  - Evidence: `AGENTS.md`
+- [x] **G1-02** Execution tracker
+  - Files: `docs/EXECUTION.md`
+  - Done when: G0–G7 tasks have files, done-when, verify, evidence
+  - Verify: read this file
+  - Evidence: `docs/EXECUTION.md`
+- [x] **G1-03** Architecture draft
+  - Files: `docs/ARCHITECTURE.md`
+  - Done when: ADRs, data model, API table, folder layout, wireframes present
+  - Verify: read the file
+  - Evidence: `docs/ARCHITECTURE.md`
+- [ ] **G1-04** Commit and tag
+  - Done when: commit `docs: bootstrap project knowledge`, tags `g0-scope` and `g1-design`
+  - Verify: `git log --oneline --decorate -1`
+  - Evidence: `docs/evidence/g1-04-git-log.txt`
+
+### G2 — Walking skeleton deployed
+- [ ] **G2-01** Scaffold Next.js + TypeScript + Tailwind + shadcn/ui; pin versions
+  - Files: `package.json`, configs, `src/app/layout.tsx`, `src/components/ui/*`
+  - Done when: `npm run dev` serves a page; versions pinned (no `^`)
+  - Verify: `npm run build`
+  - Evidence: `docs/evidence/g2-01-build.txt`
+- [ ] **G2-02** Engineering harness
+  - Files: `package.json` scripts, ESLint, Prettier, `vitest.config.ts`, `.env.example`, `src/lib/contracts.ts`, `src/server/errors.ts`
+  - Done when: `npm run verify` runs typecheck + lint + test + build and passes
+  - Verify: `npm run verify`
+  - Evidence: `docs/evidence/g2-02-verify.txt`
+- [ ] **G2-03** Database schema, client, seed
+  - Files: `src/server/db/{schema,client,seed}.ts`, `drizzle.config.ts`
+  - Done when: `db:push`, `db:seed`, `db:reset` work against local SQLite; Alice, Bob, Carol + demo documents seeded
+  - Verify: run the three scripts
+  - Evidence: `docs/evidence/g2-03-seed.txt`
+- [ ] **G2-04** Mocked auth
+  - Files: `src/server/auth/session.ts`, `src/app/api/session/route.ts`, `src/app/login/page.tsx`
+  - Done when: "continue as" sets an httpOnly signed cookie; `requireUser()` returns the user or throws 401; logout works
+  - Verify: manual sign-in as each user
+  - Evidence: `docs/evidence/g2-04-login.png`
+- [ ] **G2-05** Health endpoint
+  - Files: `src/app/api/health/route.ts`
+  - Done when: `GET /api/health` → `{ ok: true, db: "ok" }`
+  - Verify: `curl /api/health`
+  - Evidence: `docs/evidence/g2-05-health.txt`
+- [ ] **G2-06** Deploy to Vercel + Turso
+  - Files: `README.md` (deploy section draft)
+  - Done when: live URL serves login; `/api/health` is ok in production; seed applied to Turso (R15, R23)
+  - Verify: open live URL, `curl <live>/api/health`
+  - Evidence: `docs/evidence/g2-06-live.png`, `docs/evidence/g2-06-health.txt`
+
+### G3 — Documents and editor
+- [ ] **G3-01** Document service + API
+  - Files: `src/server/services/documents.ts`, `src/app/api/documents/route.ts`, `src/app/api/documents/[id]/route.ts`
+  - Done when: list (owned + shared), create, get, update (title/content with `updatedAt` check → 409), delete (owner only); zod-validated
+  - Verify: `npm run verify` + curl create/get/update
+  - Evidence: `docs/evidence/g3-01-api.txt`
+- [ ] **G3-02** Dashboard
+  - Files: `src/app/documents/page.tsx`, `src/components/documents/*`
+  - Done when: "New document" works (AC-1); empty state shown when there are no documents
+  - Verify: manual
+  - Evidence: `docs/evidence/g3-02-dashboard.png`
+- [ ] **G3-03** Editor + toolbar
+  - Files: `src/app/documents/[id]/page.tsx`, `src/components/editor/*`
+  - Done when: bold, italic, underline, H1–H3, bullet and numbered lists, undo/redo, keyboard shortcuts (AC-3); toolbar buttons have aria-labels
+  - Verify: manual
+  - Evidence: `docs/evidence/g3-03-editor.png`
+- [ ] **G3-04** Rename
+  - Files: `src/components/editor/DocumentTitle.tsx`
+  - Done when: AC-2
+  - Verify: manual, including empty title
+  - Evidence: `docs/evidence/g3-04-rename.png`
+- [ ] **G3-05** Autosave + status
+  - Files: `src/hooks/useAutosave.ts`, `src/components/editor/SaveStatus.tsx`
+  - Done when: debounced save, "Saving… / Saved / Couldn't save — Retry", unsaved-changes warning, 409 message (AC-4, AC-5, AC-6)
+  - Verify: edit → refresh → content and formatting persist
+  - Evidence: `docs/evidence/g3-05-persisted.png`
+
+### G4 — Sharing and access
+- [ ] **G4-01** `getAccess()` + unit tests
+  - Files: `src/server/services/access.ts`, `tests/access.test.ts`
+  - Done when: returns owner / editor / viewer / null; tests cover all four plus capability checks (canEdit, canShare) (R17)
+  - Verify: `npm test`
+  - Evidence: `docs/evidence/g4-01-vitest.txt`
+- [ ] **G4-02** Share service + API
+  - Files: `src/server/services/shares.ts`, `src/app/api/documents/[id]/shares/route.ts`
+  - Done when: list, add (by email + role), change role, revoke; owner only; unknown email / self / duplicate rejected (AC-11, AC-12, AC-15, AC-16)
+  - Verify: `npm run verify` + curl as owner and non-owner
+  - Evidence: `docs/evidence/g4-02-api.txt`
+- [ ] **G4-03** Enforce access everywhere
+  - Files: `src/server/services/documents.ts`
+  - Done when: no access → 404; viewer write → 403 (AC-13, AC-14)
+  - Verify: curl as Carol on Alice's private document
+  - Evidence: `docs/evidence/g4-03-access.txt`
+- [ ] **G4-04** Share dialog UI
+  - Files: `src/components/sharing/ShareDialog.tsx`
+  - Done when: add, change role, revoke, inline errors; owner-only button
+  - Verify: manual as Alice
+  - Evidence: `docs/evidence/g4-04-share-dialog.png`
+- [ ] **G4-05** Owned vs shared + viewer mode
+  - Files: `src/components/documents/*`, `src/components/editor/*`
+  - Done when: two sections with role badges (AC-10); viewer sees a disabled toolbar and "View only" banner (AC-13)
+  - Verify: manual as Bob
+  - Evidence: `docs/evidence/g4-05-bob-dashboard.png`, `docs/evidence/g4-05-bob-viewer.png`
+
+### G5 — File import
+- [ ] **G5-01** Import converter + tests
+  - Files: `src/server/services/import.ts`, `tests/import.test.ts`, `samples/*`
+  - Done when: `.md` → TipTap JSON keeps headings, lists, bold, italic; `.txt` → paragraphs; title from first heading or filename (AC-7, AC-8)
+  - Verify: `npm test`
+  - Evidence: `docs/evidence/g5-01-vitest.txt`
+- [ ] **G5-02** Import API
+  - Files: `src/app/api/documents/import/route.ts`
+  - Done when: multipart upload; extension, MIME, and 1 MB limit enforced with clear errors (AC-9)
+  - Verify: curl with a valid `.md`, a `.pdf`, and an oversized file
+  - Evidence: `docs/evidence/g5-02-api.txt`
+- [ ] **G5-03** Import UI
+  - Files: `src/components/documents/ImportButton.tsx`
+  - Done when: button states "`.md`, `.txt` · max 1 MB" (R7); success opens the new document; errors shown as toast
+  - Verify: manual with `samples/*`
+  - Evidence: `docs/evidence/g5-03-import.png`
+
+### G6 — Release candidate
+- [ ] **G6-01** Error and loading states
+  - Files: `src/app/**/loading.tsx`, `src/app/**/error.tsx`, `src/app/**/not-found.tsx`
+  - Done when: loading, not-found, and error boundaries exist for dashboard and editor
+  - Verify: manual (bad document id, offline save)
+  - Evidence: `docs/evidence/g6-01-states.png`
+- [ ] **G6-02** AI-assisted review
+  - Done when: `/code-review` and `/simplify` run on the full diff; findings fixed or recorded with a reason
+  - Verify: re-run `npm run verify`
+  - Evidence: `docs/evidence/g6-02-review.md`
+- [ ] **G6-03** Production smoke test
+  - Done when: on the live URL, AC-1 → AC-16 pass using Alice, Bob, Carol; then `db:reset` on production
+  - Verify: follow the smoke checklist
+  - Evidence: `docs/evidence/g6-03-smoke.md`
+- [ ] **G6-04** Final verify
+  - Done when: `npm run verify` green on the tagged commit
+  - Evidence: `docs/evidence/g6-04-verify.txt`
+
+### G7 — Submission
+- [ ] **G7-01** README — setup, run, env, seeded accounts, supported file types, live URL (R7, R14, R21)
+  - Evidence: `README.md`
+- [ ] **G7-02** Architecture note finalized — priorities, ADRs, tradeoffs, what's next (R18, R22)
+  - Evidence: `docs/ARCHITECTURE.md`
+- [ ] **G7-03** AI workflow note — from the Session log (R19)
+  - Evidence: `docs/AI_WORKFLOW.md`
+- [ ] **G7-04** Walkthrough video (3–5 min, unlisted) recorded on the live URL (R20)
+  - Evidence: `VIDEO_URL.txt`
+- [ ] **G7-05** `SUBMISSION.md` — exact contents, live URL, credentials, working / incomplete / next (R21, R22)
+  - Evidence: `SUBMISSION.md`
+- [ ] **G7-06** Package — zip without `node_modules`, `.env`, `*.db`; Drive folder set to "Anyone with the link"
+  - Evidence: `docs/evidence/g7-06-drive.png`
+
+---
+
+## 3. Session log
+
+| Date | Tool | Work done | AI output accepted / changed / rejected | Duration |
+|---|---|---|---|---|
+| 2026-12-14 | Claude Code (Opus) | Scoping and planning dialogue; created knowledge harness (G0–G1) | Accepted: stack, gate structure. Changed: dropped `wireframes.md` and Copilot pointer as redundant; moved ADRs from PLAN to ARCHITECTURE. Rejected: external SDLC frameworks (Spec Kit tooling, Superpowers) as overhead for the timebox | — |
+
+## 4. Issues & decisions
+
+| Date | Issue / decision | Cause / reason | Resolution | Commit |
+|---|---|---|---|---|
+| 2026-12-14 | All artifacts in English | Submission is reviewed in English | Rule added to `AGENTS.md` §5.9 | — |
