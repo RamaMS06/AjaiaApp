@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G3 Documents and editor (G3-01 done) |
-| Next task | G3-02 — dashboard (wireframe ② in ARCHITECTURE §7; name it before building) |
+| Active gate | G3 Documents and editor (G3-01, G3-02 done) |
+| Next task | G3-03 — editor + toolbar (wireframe ③; switch `NewDocumentButton` to `router.push` to the editor) |
 | Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 16 tests) |
 | Last agent / tool | Claude Code |
@@ -28,7 +28,7 @@ Known gaps:
 
 ### Open questions
 
-- _none_
+- Product name: keep "Ajaia Docs" or rename (e.g. "Ajaia App")? Also the owner's message about it was cut off ("makesure the Ajaia…").
 
 ---
 
@@ -111,7 +111,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: list (owned + shared), create, get, update (title/content with `updatedAt` check → 409), delete (owner only); zod-validated
   - Verify: `npm run verify` + curl create/get/update
   - Evidence: `docs/evidence/g3-01-api.txt`
-- [ ] **G3-02** Dashboard
+- [x] **G3-02** Dashboard
   - Files: `src/app/documents/page.tsx`, `src/components/documents/*`
   - Done when: "New document" works (AC-1); empty state shown when there are no documents
   - Verify: manual
@@ -225,6 +225,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-05: `GET /api/health` (`select 1`, 503 on failure), checked against the production build | Accepted. Changed: added `await connection()` so Cache Components does not prerender the check at build time | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-06: applied schema + seed to production Turso, pushed `main`, Vercel auto-deployed; checked live `/api/health`, login and session cookie; README deploy draft | Accepted. Changed: Vercel Sensitive vars cannot be pulled, so the owner supplied Turso credentials via a git-ignored `.env.production.local` | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-01: documents service (list/create/get/update/delete), `/api/documents` routes, document contracts, minimal `getAccess()`; curl-tested as Alice/Bob/Carol | Accepted. Changed: pulled a minimal `access.ts` forward from G4-01 so services never re-implement access (§5.2); stale check made atomic via `WHERE updated_at = base` | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G3-02: dashboard per wireframe ② (header + user menu, New document, My documents / Shared with me with role badges, empty states); Nunito Sans everywhere; Toaster mounted; checked in browser as Alice and Carol | Accepted. Changed: `Date.now()` moved out of `DocumentList` (prop `now`, set after `connection()`) after Next flagged it; `/` redirect moved to `next.config.ts`; font fix (`--font-sans` was self-referential) | — |
 
 ## 4. Issues & decisions
 
@@ -245,3 +246,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | `access.ts` created in G3-01, not G4-01 | AGENTS §5.2: services must call `getAccess()`; G3-01 needs viewer/editor/owner checks | Minimal `getAccess` + `canEdit/canDelete/canShare` now; G4-01 still owns its unit tests (and any extension) | — |
 | 2026-12-14 | Stale-save check is a conditional UPDATE, not read-then-write | A separate read would race between two editors | `WHERE id = ? AND updated_at = base`; 0 rows affected → 409; new `updatedAt` is `max(now, base+1)` | — |
 | 2026-12-14 | Seed documents have second-granular `updatedAt` | `db:seed` uses the column default | Harmless: clients always echo whatever `updatedAt` the API returned | — |
+| 2026-12-14 | Font: Nunito Sans for all text (owner request) | Product preference | `next/font/google` `Nunito_Sans`; Geist and Geist Mono removed; `--font-sans` and `--font-mono` both use it | — |
+| 2026-12-14 | Dashboard also renders both sections with role badges (planned for G4-05) | Same list component serves both; cheap now | G4-05 keeps the remaining work: viewer mode in the editor | — |
+| 2026-12-14 | Product name "Ajaia Docs" is unexplained in the docs | Set in the planning session, no rationale recorded; folder/Vercel project use "ajaia-app" | Kept for now; owner to decide (open question) | — |
