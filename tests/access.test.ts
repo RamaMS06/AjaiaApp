@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Role } from "@/lib/contracts";
+import { setupTestDb } from "./helpers/testDb";
 
-// getAccess is SQL, so it is tested against a real (in-memory) database built from the real
-// schema. The env var must be set before the db client module is first imported.
+// getAccess is SQL, so it is tested against a real in-memory database (see helpers/testDb).
 type Modules = {
-  db: typeof import("@/server/db/client").db;
-  schema: typeof import("@/server/db/schema");
+  db: Awaited<ReturnType<typeof setupTestDb>>["db"];
+  schema: Awaited<ReturnType<typeof setupTestDb>>["schema"];
   access: typeof import("@/server/services/access");
 };
 let m: Modules;
@@ -16,17 +16,9 @@ const CAROL = "u-carol"; // viewer on doc-1
 const DAVE = "u-dave"; // no shares at all
 
 beforeAll(async () => {
-  process.env.DATABASE_URL = ":memory:";
-  const [{ db }, schema, access, { pushSQLiteSchema }] = await Promise.all([
-    import("@/server/db/client"),
-    import("@/server/db/schema"),
-    import("@/server/services/access"),
-    import("drizzle-kit/api"),
-  ]);
+  const { db, schema } = await setupTestDb();
+  const access = await import("@/server/services/access");
   m = { db, schema, access };
-
-  const { apply } = await pushSQLiteSchema(schema, db);
-  await apply();
 
   await db.insert(schema.users).values(
     [ALICE, BOB, CAROL, DAVE].map((id) => ({

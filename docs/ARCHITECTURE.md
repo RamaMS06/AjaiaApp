@@ -115,7 +115,8 @@ Errors always use `{ "error": { "code": string, "message": string } }`.
 | PATCH | `/api/documents/:id` | owner, editor | Update title and/or content (with `baseUpdatedAt`) |
 | DELETE | `/api/documents/:id` | owner | Delete a document |
 | GET | `/api/documents/:id/shares` | owner | List collaborators |
-| POST | `/api/documents/:id/shares` | owner | Share by email + role, or change role |
+| POST | `/api/documents/:id/shares` | owner | Share by email + role (rejects unknown email, self, duplicate) |
+| PATCH | `/api/documents/:id/shares/:userId` | owner | Change a collaborator's role |
 | DELETE | `/api/documents/:id/shares/:userId` | owner | Revoke access |
 
 Status codes: 400 validation · 401 not signed in · 403 insufficient role · 404 not found or no access · 409 stale save · 413 file too large · 415 unsupported file type.

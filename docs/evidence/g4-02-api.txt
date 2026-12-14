@@ -1,0 +1,40 @@
+# 1. unauthenticated
+{"error":{"code":"unauthorized","message":"Please sign in"}} [401]
+# 2. Alice (owner) lists shares of Q1 Planning
+owner: Alice | shares: [('Bob', 'editor'), ('Carol', 'viewer')] [200]
+# 3. Alice creates a private doc and shares it with Bob as viewer (AC-11)
+{"share":{"userId":"user-bob","name":"Bob","email":"bob@ajaia.dev","color":"#0891b2","role":"viewer"}} [201]
+# 4. Bob now sees it under Shared with me, as viewer
+[('Sharing demo', 'viewer'), ('Q1 Planning', 'editor')] [200]
+# 5. validation (AC-12): unknown email / self / duplicate / bad email / bad role
+{"error":{"code":"validation_error","message":"No user found with that email"}} [400]
+{"error":{"code":"validation_error","message":"You already own this document"}} [400]
+{"error":{"code":"validation_error","message":"Bob already has access to this document"}} [400]
+{"error":{"code":"validation_error","message":"Enter a valid email address"}} [400]
+{"error":{"code":"validation_error","message":"Invalid option: expected one of \"editor\"|\"viewer\""}} [400]
+# 6. email is case/space-insensitive
+{"share":{"userId":"user-carol","name":"Carol","email":"carol@ajaia.dev","color":"#ea580c","role":"editor"}} [201]
+# 7. change role: Carol editor -> viewer, then Bob viewer -> editor
+{"share":{"userId":"user-carol","name":"Carol","email":"carol@ajaia.dev","color":"#ea580c","role":"viewer"}} [200]
+{"share":{"userId":"user-bob","name":"Bob","email":"bob@ajaia.dev","color":"#0891b2","role":"editor"}} [200]
+# 8. PATCH for a user with no share -> 404
+{"error":{"code":"not_found","message":"That user doesn't have access to this document"}} [404]
+# 9. non-owner: Bob (editor on demo) list/add/patch/delete -> 403
+{"error":{"code":"forbidden","message":"Only the owner can manage sharing"}} [403]
+{"error":{"code":"forbidden","message":"Only the owner can manage sharing"}} [403]
+{"error":{"code":"forbidden","message":"Only the owner can manage sharing"}} [403]
+{"error":{"code":"forbidden","message":"Only the owner can manage sharing"}} [403]
+# 10. stranger with no access to Alice private notes (Carol) -> 404, not 403 (AC-14)
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+# 11. Alice lists shares of the demo doc
+owner: Alice | shares: [('Bob', 'editor'), ('Carol', 'viewer')] [200]
+# 12. revoke Carol (AC-15); she can no longer open it (404) or see it in her list
+{"ok":true} [200]
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+Carol shared list: ['Q1 Planning'] [200]
+# 13. revoke again -> 404
+{"error":{"code":"not_found","message":"That user doesn't have access to this document"}} [404]
+# 14. Bob (editor) can edit content, but not delete the document (AC-16)
+{"document":{"id":"a03d0ae1-0168-43f4-8790-4a552cb8d2d5","title":"Bob renamed it","updatedAt":1797255519459,"o
+{"error":{"code":"forbidden","message":"Only the owner can delete this document"}} [403]

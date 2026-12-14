@@ -72,3 +72,30 @@ export const documentListSchema = z.object({
   shared: z.array(documentSummarySchema),
 });
 export type DocumentList = z.infer<typeof documentListSchema>;
+
+// ---- Sharing ----
+
+export const addShareBodySchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address")),
+  role: shareRoleSchema,
+});
+export type AddShareBody = z.infer<typeof addShareBodySchema>;
+
+export const updateShareBodySchema = z.object({ role: shareRoleSchema });
+export type UpdateShareBody = z.infer<typeof updateShareBodySchema>;
+
+const personSchema = z.object({
+  userId: z.string(),
+  name: z.string(),
+  email: z.string(),
+  color: z.string(),
+});
+
+export const shareEntrySchema = personSchema.extend({ role: shareRoleSchema });
+export type ShareEntry = z.infer<typeof shareEntrySchema>;
+
+export const shareListSchema = z.object({
+  owner: personSchema,
+  shares: z.array(shareEntrySchema),
+});
+export type ShareList = z.infer<typeof shareListSchema>;

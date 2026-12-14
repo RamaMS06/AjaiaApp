@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G4 Sharing and access (G4-01 done) |
-| Next task | G4-02 — share service + API (`/api/documents/[id]/shares`; owner only; AC-11, 12, 15, 16) |
+| Active gate | G4 Sharing and access (G4-01, G4-02 done) |
+| Next task | G4-03 — enforce access everywhere (mostly already in place from G3-01; verify and record as Carol on Alice's private document) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 26 tests) |
+| Last `npm run verify` | green (2026-12-14, 34 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -139,7 +139,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: returns owner / editor / viewer / null; tests cover all four plus capability checks (canEdit, canShare) (R17)
   - Verify: `npm test`
   - Evidence: `docs/evidence/g4-01-vitest.txt`
-- [ ] **G4-02** Share service + API
+- [x] **G4-02** Share service + API
   - Files: `src/server/services/shares.ts`, `src/app/api/documents/[id]/shares/route.ts`
   - Done when: list, add (by email + role), change role, revoke; owner only; unknown email / self / duplicate rejected (AC-11, AC-12, AC-15, AC-16)
   - Verify: `npm run verify` + curl as owner and non-owner
@@ -230,6 +230,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-04: editable title (`DocumentTitle`) + `DocumentEditor` shell that owns title/`updatedAt`; checked in the browser as Alice, Bob (editor), Carol (viewer) | Accepted. Rejected/fixed: my first version saved the discarded edit on Escape (blur ran with a stale value) — caught in the browser test, fixed with a `cancelled` ref | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-05: `useAutosave` (debounced content save, one serialized queue shared with title saves, status, retry, conflict, flush on Back/tab hidden, leave warning) + `SaveStatus`; `DocumentTitle` no longer calls the API; tested in the browser: AC-4, AC-5, AC-6, title+typing interleave, Back flush, viewer | Accepted. Changed: Reload button had to bypass my own leave warning (found while reasoning about real-browser behavior) — added `reload()` to the hook | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-01: `tests/access.test.ts` — 10 tests of `getAccess()` and `canEdit/canDelete/canShare` against an in-memory libSQL DB built from the real schema; pushed G3 commits + `g3-editor` tag first | Accepted. Verified the tests can fail: two deliberate mutations of `access.ts` (shares leaking across documents; editor allowed to delete) were each caught, then the file was restored | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G4-02: shares service (list/add/change role/revoke), `/api/documents/[id]/shares` and `/shares/[userId]` routes, share contracts, shared `tests/helpers/testDb.ts`, `tests/shares.test.ts` (8 tests); curl-tested as Alice/Bob/Carol (14 scenarios) | Accepted. Changed: `POST` only adds (duplicates rejected per AC-12), role change moved to `PATCH /shares/:userId`, so ARCHITECTURE's API table was updated | — |
 
 ## 4. Issues & decisions
 
@@ -266,3 +267,8 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Status text is "Couldn't save" + Retry button (no em dash) | Matches AC-5 wording ("Couldn't save" with a retry action) | Kept | — |
 | 2026-12-14 | `getAccess` tested against a real in-memory DB, not mocks | The logic is SQL (owner lookup + share lookup); a mock would test nothing | `pushSQLiteSchema` from `drizzle-kit/api` applies the real schema to `:memory:`; no table definitions duplicated in tests. `DATABASE_URL` is set before a dynamic import of the client | — |
 | 2026-12-14 | R17 (at least one meaningful automated test) is now met | `access.test.ts` covers the central access policy | Import tests (G5-01) add a second | — |
+| 2026-12-14 | API table: `POST /shares` no longer "or change role"; added `PATCH /shares/:userId` | AC-12 requires rejecting a user who already has access, which conflicts with POST also changing roles | POST adds only; PATCH changes role; ARCHITECTURE §5 updated | — |
+| 2026-12-14 | Extra route file `shares/[userId]/route.ts` (not in the G4-02 file list) | PATCH and DELETE target one collaborator | Needed by the API table | — |
+| 2026-12-14 | Share errors use `ValidationError` (400) for unknown email / self / duplicate | AC-12 asks for a clear validation message | Messages: "No user found with that email", "You already own this document", "<name> already has access to this document" | — |
+| 2026-12-14 | `setupTestDb()` extracted to `tests/helpers/testDb.ts` | Second real use (access + shares tests); AGENTS §5 reuse rule | `access.test.ts` refactored to use it; both suites pass | — |
+| 2026-12-14 | No way for a collaborator to leave a shared document | Not in the brief; the API is owner-only | Candidate "what I'd build next" for G7-02 | — |
