@@ -171,7 +171,14 @@ export function convertPlainText(source: string, filename: string): ImportedDocu
 
 // Browsers often send an empty or generic type for .md, so the extension decides and the
 // MIME type only rules out files that are clearly something else.
-const ALLOWED_MIME_TYPES = ["text/markdown", "text/x-markdown", "text/plain", ""];
+// A file with no known type is sent as application/octet-stream in multipart uploads.
+const ALLOWED_MIME_TYPES = [
+  "text/markdown",
+  "text/x-markdown",
+  "text/plain",
+  "application/octet-stream",
+  "",
+];
 
 const SUPPORTED_MESSAGE = `Only ${IMPORT_EXTENSIONS.join(" and ")} files can be imported`;
 

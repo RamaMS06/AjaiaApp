@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DocumentList } from "@/components/documents/DocumentList";
+import { ImportButton } from "@/components/documents/ImportButton";
 import { NewDocumentButton } from "@/components/documents/NewDocumentButton";
 import { UserMenu } from "@/components/documents/UserMenu";
 import { getCurrentUser } from "@/server/auth/session";
@@ -24,8 +25,9 @@ async function Dashboard() {
         <UserMenu user={user} />
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6">
-        <div>
+        <div className="flex flex-wrap items-center gap-4">
           <NewDocumentButton />
+          <ImportButton />
         </div>
         <DocumentList
           heading="My documents"

@@ -158,6 +158,12 @@ describe("convertUpload", () => {
     await expect(convertUpload(upload("x", "noextension"))).rejects.toMatchObject({ status: 415 });
   });
 
+  it("accepts application/octet-stream, which browsers send for unknown types", async () => {
+    await expect(
+      convertUpload(upload("# Hi", "a.md", "application/octet-stream")),
+    ).resolves.toMatchObject({ title: "Hi" });
+  });
+
   it("rejects a supported extension with a clearly different MIME type", async () => {
     await expect(convertUpload(upload("x", "a.txt", "image/png"))).rejects.toMatchObject({
       status: 415,
