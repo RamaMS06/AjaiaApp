@@ -8,9 +8,9 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G2 Walking skeleton (G2-01, G2-02 done) |
-| Next task | G2-03 — database schema, client, seed (then G2-04 auth, G2-05 health, G2-06 deploy) |
-| Blockers | None. G2-06 (deploy) needs G2-03..05 first |
+| Active gate | G2 Walking skeleton (G2-01..G2-03 done) |
+| Next task | G2-04 — mocked auth (then G2-05 health, G2-06 deploy) |
+| Blockers | None. G2-06 (deploy) needs G2-04..05 first |
 | Last `npm run verify` | green (2026-12-14, 8 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
@@ -24,7 +24,7 @@ Already done outside the checklist (by the owner):
 
 Known gaps:
 
-- Turso has no tables or seed data yet (needs G2-03, then `db:push` + `db:seed` against production)
+- Turso has no tables or seed data yet (G2-03 scripts exist; run `db:push` + `db:seed` against production as part of G2-06)
 
 ### Open questions
 
@@ -83,7 +83,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: `npm run verify` runs typecheck + lint + test + build and passes
   - Verify: `npm run verify`
   - Evidence: `docs/evidence/g2-02-verify.txt`
-- [ ] **G2-03** Database schema, client, seed
+- [x] **G2-03** Database schema, client, seed
   - Files: `src/server/db/{schema,client,seed}.ts`, `drizzle.config.ts`
   - Done when: `db:push`, `db:seed`, `db:reset` work against local SQLite; Alice, Bob, Carol + demo documents seeded
   - Verify: run the three scripts
@@ -220,6 +220,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 |---|---|---|---|---|
 | 2026-12-14 | Claude Code (Opus) | Scoping and planning dialogue; created knowledge harness (G0–G1) | Accepted: stack, gate structure. Changed: dropped `wireframes.md` and Copilot pointer as redundant; moved ADRs from PLAN to ARCHITECTURE. Rejected: external SDLC frameworks (Spec Kit tooling, Superpowers) as overhead for the timebox | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-01 pinned dependencies; G2-02 added verify/typecheck/test scripts, Prettier, Vitest config, `.env.example`, `contracts.ts`, `errors.ts` + error tests | Accepted: pin-to-installed approach. Changed: added `.gitignore` exception and `server-only` test stub | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G2-03: Drizzle schema, libSQL client, idempotent seed, `db:push`/`db:seed`/`db:reset` scripts, verified on local SQLite | Accepted: seed data design. Changed: replaced an empty `catch` in `drizzle.config.ts` with an `existsSync` check (AGENTS §5 forbids empty catch) | — |
 
 ## 4. Issues & decisions
 
@@ -230,3 +231,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | `.env.example` was git-ignored | `.gitignore` ignores `.env*` | Added `!.env.example` exception (G2-02) | — |
 | 2026-12-14 | `server-only` throws under Vitest | The package only resolves inside the Next.js server bundle | Aliased to an empty stub in `vitest.config.ts` (`tests/stubs/server-only.ts`) | — |
 | 2026-12-14 | Vitest warns about ESM syntax in `vitest.config.ts` | No `"type": "module"` in `package.json` | Harmless warning; left as is to keep the filename from the task list | — |
+| 2026-12-14 | Seed scripts import `server-only` | The package throws outside the Next.js bundle | Scripts run with `tsx --conditions=react-server`, which resolves it to an empty module | — |
+| 2026-12-14 | Column defaults for timestamps are second-granular | `unixepoch()` has no ms | Defaults are only a fallback; services must set `updatedAt = new Date()` explicitly so the stale-save check (ADR-06) has ms precision | — |
+| 2026-12-14 | `db:reset` could wipe production | `.env` is loaded by the scripts | Local `.env` uses a `file:` URL; production reset is a deliberate override, only in G6-03 | — |

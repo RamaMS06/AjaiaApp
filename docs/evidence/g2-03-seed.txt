@@ -1,0 +1,31 @@
+$ npm run db:push
+> ajaia-tmp@0.1.0 db:push
+> drizzle-kit push
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/Users/p-rama.msugiyanto/Documents/AjaiaApp/drizzle.config.ts'
+[⣷] Pulling schema from database...
+[2K[1G[✓] Pulling schema from database...
+[✓] Changes applied
+
+$ npm run db:seed
+> ajaia-tmp@0.1.0 db:seed
+> tsx --conditions=react-server --env-file=.env src/server/db/seed.ts
+
+Seeded: 3 users, 3 documents, 3 shares
+$ npm run db:seed (again, idempotent)
+
+Seeded: 3 users, 3 documents, 3 shares
+$ npm run db:reset
+
+Reset and seeded: 3 users, 3 documents, 3 shares
+
+$ sqlite3 local.db
+users|3
+documents|3
+shares|3
+Q1 Planning|Alice
+Private notes|Alice
+Product brief|Bob
+{"type":"doc","content":[{"type":"heading","attrs":{"level":1},"content":[{"type":"text","text":"Q1 Planning"}]},{"type":"paragraph","content":[{"type":"text","text":"Goals for this quarter:","marks":[{"type":"bold"}]}]},{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Ship the editor MVP"}]}]},{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Improve onboarding"}]}]}]}]}
+1797253571000
