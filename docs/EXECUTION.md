@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G3 Documents and editor (G3-01..G3-03 done) |
-| Next task | G3-04 — rename (wireframe ③ title ✎; AC-2) |
+| Active gate | G3 Documents and editor (G3-01..G3-04 done) |
+| Next task | G3-05 — autosave + save status (reuse `DocumentEditor`'s `updatedAt` state; AC-4/5/6) |
 | Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 16 tests) |
 | Last agent / tool | Claude Code |
@@ -121,7 +121,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: bold, italic, underline, H1–H3, bullet and numbered lists, undo/redo, keyboard shortcuts (AC-3); toolbar buttons have aria-labels
   - Verify: manual
   - Evidence: `docs/evidence/g3-03-editor.png`
-- [ ] **G3-04** Rename
+- [x] **G3-04** Rename
   - Files: `src/components/editor/DocumentTitle.tsx`
   - Done when: AC-2
   - Verify: manual, including empty title
@@ -227,6 +227,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-01: documents service (list/create/get/update/delete), `/api/documents` routes, document contracts, minimal `getAccess()`; curl-tested as Alice/Bob/Carol | Accepted. Changed: pulled a minimal `access.ts` forward from G4-01 so services never re-implement access (§5.2); stale check made atomic via `WHERE updated_at = base` | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-02: dashboard per wireframe ② (header + user menu, New document, My documents / Shared with me with role badges, empty states); Nunito Sans everywhere; Toaster mounted; checked in browser as Alice and Carol | Accepted. Changed: `Date.now()` moved out of `DocumentList` (prop `now`, set after `connection()`) after Next flagged it; `/` redirect moved to `next.config.ts`; font fix (`--font-sans` was self-referential) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-03: editor page + TipTap editor + toolbar per wireframe ③ (Bold/Italic/Underline, H1–H3, lists, undo/redo, shortcuts, aria-labels); New document now opens the editor; checked in the browser as Alice and Carol | Accepted. Changed: StarterKit trimmed (no link/code/blockquote/strike/rule) so the schema stays small; viewer gets a disabled toolbar and non-editable content now (banner still G4-05) | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G3-04: editable title (`DocumentTitle`) + `DocumentEditor` shell that owns title/`updatedAt`; checked in the browser as Alice, Bob (editor), Carol (viewer) | Accepted. Rejected/fixed: my first version saved the discarded edit on Escape (blur ran with a stale value) — caught in the browser test, fixed with a `cancelled` ref | — |
 
 ## 4. Issues & decisions
 
@@ -254,3 +255,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | `Date.now()` in a component fails lint (react purity) and Cache Components prerender checks | Relative \"edited …\" times need the current time | Read through `requestTime()` after `await connection()` and pass `now` down as a prop | — |
 | 2026-12-14 | TipTap StarterKit trimmed to the product's needs | Brief needs bold/italic/underline/H1–H3/lists only; extra nodes would be saved but have no toolbar | `link`, `code`, `codeBlock`, `blockquote`, `strike`, `horizontalRule` disabled; headings limited to levels 1–3. Imported Markdown (G5-01) must map `####`+ to H3 and drop unsupported nodes | — |
 | 2026-12-14 | Editor content is not saved yet | Autosave is G3-05; rename is G3-04 | Edits live in memory until G3-05; header shows the static title | — |
+| 2026-12-14 | Escape saved the discarded title | `Escape` called `setValue(title)` then `blur()`; the blur handler ran before the state update, so it saw the typed text | `cancelled` ref makes the next blur skip saving; re-tested: server keeps the old title | — |
+| 2026-12-14 | `DocumentEditor` client shell added (not in the G3-04 file list) | Title and (in G3-05) autosave must share the latest `updatedAt`; no global store allowed (§5.7) | State lives in `DocumentEditor`; `DocumentTitle` takes `baseUpdatedAt` + `onSaved`; G3-05 passes the same pair to `useAutosave` | — |
+| 2026-12-14 | No automated test for `DocumentTitle` | Vitest runs in `node` only; no DOM/component test setup | Covered by the manual browser checks and the API tests; revisit if a DOM test env is added | — |
