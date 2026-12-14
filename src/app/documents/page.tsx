@@ -7,9 +7,12 @@ import { UserMenu } from "@/components/documents/UserMenu";
 import { getCurrentUser } from "@/server/auth/session";
 import { listDocuments } from "@/server/services/documents";
 
+// Read after `await connection()`, so it is a request-time value, not a prerendered one.
+const requestTime = () => Date.now();
+
 async function Dashboard() {
   await connection();
-  const now = Date.now();
+  const now = requestTime();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const { owned, shared } = await listDocuments(user.id);
