@@ -105,6 +105,7 @@ Errors always use `{ "error": { "code": string, "message": string } }`.
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | GET | `/api/health` | anyone | DB connectivity check |
+| GET | `/api/session` | signed in | Current user (401 otherwise) |
 | POST | `/api/session` | anyone | Continue as a seeded user |
 | DELETE | `/api/session` | signed in | Sign out |
 | GET | `/api/documents` | signed in | `{ owned, shared }` |

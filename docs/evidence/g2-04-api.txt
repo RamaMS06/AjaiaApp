@@ -1,0 +1,22 @@
+$ POST /api/session {"userId":"user-bob"}
+HTTP/1.1 200 OK
+set-cookie: ajaia_session=user-bob.<sig>; Path=/; Expires=Mon, 21 Dec 2026 13:08:25 GMT; Max-Age=604800; HttpOnly; SameSite=lax
+{"user":{"id":"user-bob","email":"bob@ajaia.dev","name":"Bob","color":"#0891b2"}}
+
+$ POST unknown user
+{"error":{"code":"not_found","message":"Unknown user"}} [404]
+$ POST invalid body
+{"error":{"code":"validation_error","message":"Invalid input: expected string, received undefined"}} [400]
+$ POST non-JSON
+{"error":{"code":"validation_error","message":"Request body must be valid JSON"}} [400]
+$ DELETE /api/session
+{"ok":true} [200]
+
+$ GET /api/session without cookie
+{"error":{"code":"unauthorized","message":"Please sign in"}} [401]
+$ sign in as carol, then GET /api/session
+{"user":{"id":"user-carol","email":"carol@ajaia.dev","name":"Carol","color":"#ea580c"}} [200]
+$ GET with forged cookie (user-alice.bogus)
+{"error":{"code":"unauthorized","message":"Please sign in"}} [401]
+$ DELETE, then GET with the old cookie jar cleared
+{"error":{"code":"unauthorized","message":"Please sign in"}} [401]

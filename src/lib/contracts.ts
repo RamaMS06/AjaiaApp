@@ -17,3 +17,8 @@ export const errorResponseSchema = z.object({
   }),
 });
 export type ErrorResponse = z.infer<typeof errorResponseSchema>;
+
+export const loginBodySchema = z.object({
+  userId: z.string().min(1),
+});
+export type LoginBody = z.infer<typeof loginBodySchema>;

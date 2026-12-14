@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G2 Walking skeleton (G2-01..G2-03 done) |
-| Next task | G2-04 — mocked auth (then G2-05 health, G2-06 deploy) |
-| Blockers | None. G2-06 (deploy) needs G2-04..05 first |
-| Last `npm run verify` | green (2026-12-14, 8 tests) |
+| Active gate | G2 Walking skeleton (G2-01..G2-04 done) |
+| Next task | G2-05 — health endpoint (then G2-06 deploy) |
+| Blockers | None. G2-06 (deploy) needs G2-05 first |
+| Last `npm run verify` | green (2026-12-14, 12 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -88,7 +88,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: `db:push`, `db:seed`, `db:reset` work against local SQLite; Alice, Bob, Carol + demo documents seeded
   - Verify: run the three scripts
   - Evidence: `docs/evidence/g2-03-seed.txt`
-- [ ] **G2-04** Mocked auth
+- [x] **G2-04** Mocked auth
   - Files: `src/server/auth/session.ts`, `src/app/api/session/route.ts`, `src/app/login/page.tsx`
   - Done when: "continue as" sets an httpOnly signed cookie; `requireUser()` returns the user or throws 401; logout works
   - Verify: manual sign-in as each user
@@ -221,6 +221,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Opus) | Scoping and planning dialogue; created knowledge harness (G0–G1) | Accepted: stack, gate structure. Changed: dropped `wireframes.md` and Copilot pointer as redundant; moved ADRs from PLAN to ARCHITECTURE. Rejected: external SDLC frameworks (Spec Kit tooling, Superpowers) as overhead for the timebox | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-01 pinned dependencies; G2-02 added verify/typecheck/test scripts, Prettier, Vitest config, `.env.example`, `contracts.ts`, `errors.ts` + error tests | Accepted: pin-to-installed approach. Changed: added `.gitignore` exception and `server-only` test stub | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-03: Drizzle schema, libSQL client, idempotent seed, `db:push`/`db:seed`/`db:reset` scripts, verified on local SQLite | Accepted: seed data design. Changed: replaced an empty `catch` in `drizzle.config.ts` with an `existsSync` check (AGENTS §5 forbids empty catch) | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G2-04: signed-cookie session (`token.ts`, `session.ts`), `/api/session` GET/POST/DELETE, route wrapper `src/server/api.ts`, login page + `LoginForm`, token tests; smoke-tested with curl and in the browser | Accepted: wireframe ① login layout. Changed: added `GET /api/session` to exercise `requireUser()`. Process note: user questioned building UI before a wireframe — wireframes exist in ARCHITECTURE §7; agreed to name the source wireframe before each UI task | — |
 
 ## 4. Issues & decisions
 
@@ -234,3 +235,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Seed scripts import `server-only` | The package throws outside the Next.js bundle | Scripts run with `tsx --conditions=react-server`, which resolves it to an empty module | — |
 | 2026-12-14 | Column defaults for timestamps are second-granular | `unixepoch()` has no ms | Defaults are only a fallback; services must set `updatedAt = new Date()` explicitly so the stale-save check (ADR-06) has ms precision | — |
 | 2026-12-14 | `db:reset` could wipe production | `.env` is loaded by the scripts | Local `.env` uses a `file:` URL; production reset is a deliberate override, only in G6-03 | — |
+| 2026-12-14 | Files beyond the G2-04 list: `src/server/auth/token.ts`, `src/server/api.ts`, `src/components/auth/LoginForm.tsx` | Pure signing split out so it can be unit-tested without the DB; §5.1 route pattern needs a wrapper that maps `AppError`; client form needs its own component | Kept minimal; `GET /api/session` added to the API table | — |
+| 2026-12-14 | Login redirects to `/documents`, which 404s | Dashboard is G3-02 | Expected until G3-02 | — |
+| 2026-12-14 | Scaffold fonts not applied (page renders serif) | `globals.css` from the scaffold does not set Geist on `body` | Cosmetic; fix in G3 with the first real layout | — |
