@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Brand } from "@/components/Brand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageLoading } from "@/components/PageLoading";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { getCurrentUser } from "@/server/auth/session";
@@ -17,6 +18,9 @@ async function SeededUsers() {
 export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
+      <div className="fixed top-3 right-3">
+        <ThemeToggle />
+      </div>
       <div className="text-center">
         <h1 className="flex justify-center">
           <Brand size="lg" />

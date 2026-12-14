@@ -126,7 +126,10 @@
   }
   html {
     @apply font-sans;
-    /* The app is dark-only: native controls, scrollbars and form fields follow. */
+    /* Native controls, scrollbars and form fields follow the active theme. */
+    color-scheme: light;
+  }
+  html.dark {
     color-scheme: dark;
   }
 }

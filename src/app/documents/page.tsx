@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Brand } from "@/components/Brand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { DocumentList } from "@/components/documents/DocumentList";
 import { ImportButton } from "@/components/documents/ImportButton";
 import { NewDocumentButton } from "@/components/documents/NewDocumentButton";
@@ -22,7 +23,10 @@ async function Dashboard() {
     <>
       <header className="flex items-center justify-between border-b px-6 py-3">
         <Brand />
-        <UserMenu user={user} />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <UserMenu user={user} />
+        </div>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6">
         <div className="flex flex-wrap items-center gap-4">

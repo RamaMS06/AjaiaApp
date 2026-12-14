@@ -8,7 +8,7 @@ type BrandProps = {
   className?: string;
 };
 
-// The wordmark is light-on-transparent, made for the dark theme the app always uses.
+// The wordmark file is light-on-transparent (made for dark backgrounds); inverted on light ones.
 export function Brand({ showName = true, size = "sm", className }: BrandProps) {
   const large = size === "lg";
   return (
@@ -19,7 +19,7 @@ export function Brand({ showName = true, size = "sm", className }: BrandProps) {
         width={1068}
         height={257}
         priority
-        className={cn("w-auto", large ? "h-9" : "h-5")}
+        className={cn("w-auto invert dark:invert-0", large ? "h-9" : "h-5")}
       />
       {showName && (
         <span

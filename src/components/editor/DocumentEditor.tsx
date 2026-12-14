@@ -4,6 +4,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { DocumentDetail } from "@/lib/contracts";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShareButton } from "@/components/sharing/ShareButton";
 import { useAutosave, type TitleResult } from "@/hooks/useAutosave";
 import { DocumentTitle } from "./DocumentTitle";
@@ -49,11 +50,12 @@ export function DocumentEditor({ document, editable }: DocumentEditorProps) {
             onReload={autosave.reload}
           />
         )}
-        {document.role === "owner" && (
-          <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          {document.role === "owner" && (
             <ShareButton documentId={document.id} title={autosave.title} />
-          </div>
-        )}
+          )}
+          <ThemeToggle />
+        </div>
       </header>
       {!editable && (
         <p role="status" className="border-b bg-muted px-4 py-2 text-sm text-muted-foreground">
