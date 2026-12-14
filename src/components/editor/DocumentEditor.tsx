@@ -4,6 +4,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { DocumentDetail } from "@/lib/contracts";
+import { ShareDialog } from "@/components/sharing/ShareDialog";
 import { useAutosave, type TitleResult } from "@/hooks/useAutosave";
 import { DocumentTitle } from "./DocumentTitle";
 import { Editor } from "./Editor";
@@ -47,6 +48,11 @@ export function DocumentEditor({ document, editable }: DocumentEditorProps) {
             onRetry={autosave.retry}
             onReload={autosave.reload}
           />
+        )}
+        {document.role === "owner" && (
+          <div className="ml-auto">
+            <ShareDialog documentId={document.id} title={autosave.title} />
+          </div>
         )}
       </header>
       <Editor

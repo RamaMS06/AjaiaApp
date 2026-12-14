@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G4 Sharing and access (G4-01 to G4-03 done) |
-| Next task | G4-04 — Share dialog UI (wireframe: ARCHITECTURE §7; owner-only button, add / change role / revoke, inline errors) |
+| Active gate | G4 Sharing and access (G4-01 to G4-04 done) |
+| Next task | G4-05 — Owned vs shared + viewer mode (dashboard sections already done; remaining: "View only" banner in the editor for viewers; verify as Bob) |
 | Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 34 tests) |
 | Last agent / tool | Claude Code |
@@ -149,7 +149,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: no access → 404; viewer write → 403 (AC-13, AC-14)
   - Verify: curl as Carol on Alice's private document
   - Evidence: `docs/evidence/g4-03-access.txt`
-- [ ] **G4-04** Share dialog UI
+- [x] **G4-04** Share dialog UI
   - Files: `src/components/sharing/ShareDialog.tsx`
   - Done when: add, change role, revoke, inline errors; owner-only button
   - Verify: manual as Alice
@@ -232,6 +232,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-01: `tests/access.test.ts` — 10 tests of `getAccess()` and `canEdit/canDelete/canShare` against an in-memory libSQL DB built from the real schema; pushed G3 commits + `g3-editor` tag first | Accepted. Verified the tests can fail: two deliberate mutations of `access.ts` (shares leaking across documents; editor allowed to delete) were each caught, then the file was restored | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-02: shares service (list/add/change role/revoke), `/api/documents/[id]/shares` and `/shares/[userId]` routes, share contracts, shared `tests/helpers/testDb.ts`, `tests/shares.test.ts` (8 tests); curl-tested as Alice/Bob/Carol (14 scenarios) | Accepted. Changed: `POST` only adds (duplicates rejected per AC-12), role change moved to `PATCH /shares/:userId`, so ARCHITECTURE's API table was updated | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-03: no code change needed — `documents.ts` already routes every operation through `getAccess()` (done in G3-01). Curl-checked as Carol/Bob/Alice after `db:reset`: no access → 404 on get/update/delete (same body as a nonexistent id), viewer write/delete → 403, editor delete/share → 403, revoke → 404 + empty list | Accepted. Changed: first dev-server start used the wrong port flag (`npm run dev -p`); restarted with `npx next dev -p 3111`; DB reset again afterwards so seed data is clean | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G4-04: `ShareDialog` (+ `ShareRow`, `RoleSelect`) per ARCHITECTURE §7 share-dialog wireframe; owner-only Share button in the `DocumentEditor` header; checked in the browser as Alice (list, unknown / self / duplicate errors inline, add, change role, remove, DB confirmed each time) and as Bob (no button) | Accepted. Changed: native `<select>` for roles instead of a new shadcn component (no new dependency, built-in a11y) | — |
 
 ## 4. Issues & decisions
 
@@ -273,3 +274,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Share errors use `ValidationError` (400) for unknown email / self / duplicate | AC-12 asks for a clear validation message | Messages: "No user found with that email", "You already own this document", "<name> already has access to this document" | — |
 | 2026-12-14 | `setupTestDb()` extracted to `tests/helpers/testDb.ts` | Second real use (access + shares tests); AGENTS §5 reuse rule | `access.test.ts` refactored to use it; both suites pass | — |
 | 2026-12-14 | No way for a collaborator to leave a shared document | Not in the brief; the API is owner-only | Candidate "what I'd build next" for G7-02 | — |
+| 2026-12-14 | Files beyond the G4-04 list: `ShareRow.tsx`, `RoleSelect.tsx`, edit to `DocumentEditor.tsx` | One component per file (§5); `RoleSelect` has two real uses (add form + each row); the button must be mounted in the editor header | Kept minimal | — |
+| 2026-12-14 | `ShareDialog` calls the API itself | It owns list state and mutations, same pattern as `NewDocumentButton`; `ShareRow` / `RoleSelect` are presentational | Kept; `router.refresh()` after role change / revoke | — |
+| 2026-12-14 | No automated test for `ShareDialog` | No DOM test setup (see earlier rows); server rules are covered by `shares.test.ts` | Manual browser checks recorded as `g4-04-share-dialog.png` | — |
