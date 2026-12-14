@@ -8,9 +8,9 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G2 Walking skeleton (G2-01..G2-04 done) |
-| Next task | G2-05 — health endpoint (then G2-06 deploy) |
-| Blockers | None. G2-06 (deploy) needs G2-05 first |
+| Active gate | G2 Walking skeleton (G2-01..G2-05 done) |
+| Next task | G2-06 — deploy to Vercel + Turso (db:push + db:seed on Turso first) |
+| Blockers | None. G2-06 touches production (Turso data, Vercel deploy): needs the owner's go-ahead |
 | Last `npm run verify` | green (2026-12-14, 12 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
@@ -93,7 +93,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: "continue as" sets an httpOnly signed cookie; `requireUser()` returns the user or throws 401; logout works
   - Verify: manual sign-in as each user
   - Evidence: `docs/evidence/g2-04-login.png`
-- [ ] **G2-05** Health endpoint
+- [x] **G2-05** Health endpoint
   - Files: `src/app/api/health/route.ts`
   - Done when: `GET /api/health` → `{ ok: true, db: "ok" }`
   - Verify: `curl /api/health`
@@ -222,6 +222,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-01 pinned dependencies; G2-02 added verify/typecheck/test scripts, Prettier, Vitest config, `.env.example`, `contracts.ts`, `errors.ts` + error tests | Accepted: pin-to-installed approach. Changed: added `.gitignore` exception and `server-only` test stub | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-03: Drizzle schema, libSQL client, idempotent seed, `db:push`/`db:seed`/`db:reset` scripts, verified on local SQLite | Accepted: seed data design. Changed: replaced an empty `catch` in `drizzle.config.ts` with an `existsSync` check (AGENTS §5 forbids empty catch) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-04: signed-cookie session (`token.ts`, `session.ts`), `/api/session` GET/POST/DELETE, route wrapper `src/server/api.ts`, login page + `LoginForm`, token tests; smoke-tested with curl and in the browser | Accepted: wireframe ① login layout. Changed: added `GET /api/session` to exercise `requireUser()`. Process note: user questioned building UI before a wireframe — wireframes exist in ARCHITECTURE §7; agreed to name the source wireframe before each UI task | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G2-05: `GET /api/health` (`select 1`, 503 on failure), checked against the production build | Accepted. Changed: added `await connection()` so Cache Components does not prerender the check at build time | — |
 
 ## 4. Issues & decisions
 
