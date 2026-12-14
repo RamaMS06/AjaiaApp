@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G6 closed and tagged `g6-release` (local, not pushed); G7 written except the owner's items (G7-04 video, G7-06 package) |
-| Next task | (1) `db:seed` on production Turso so Arthur and Rama exist there (insert-only). (2) Owner: G7-04 record the video (`docs/VIDEO_SCRIPT.md`), put the URL in `VIDEO_URL.txt`; G7-06 package (`docs/PACKAGE.md`). (3) Optional: production `db:reset`. (4) Tag `g7-submission`; push with `git push origin main --tags` |
+| Active gate | G7: only G7-06 (package + Drive folder, owner) remains |
+| Next task | Owner: G7-06 package (`docs/PACKAGE.md`): zip, Drive folder "Anyone with the link", screenshot to `docs/evidence/g7-06-drive.png`. Then `git tag g7-submission && git push origin main --tags`. Optional: production `db:reset` |
 | Blockers | None. Production only lacks the two new seed users (Arthur, Rama): run `db:seed` against production Turso (safe, insert-only) |
 | Last `npm run verify` | green (2026-12-14, 69 tests) |
 | Last agent / tool | Claude Code |
@@ -206,7 +206,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Evidence: `docs/ARCHITECTURE.md`
 - [x] **G7-03** AI workflow note — from the Session log (R19)
   - Evidence: `docs/AI_WORKFLOW.md`
-- [ ] **G7-04** Walkthrough video (3–5 min, unlisted) recorded on the live URL (R20)
+- [x] **G7-04** Walkthrough video (3–5 min, unlisted) recorded on the live URL (R20)
   - Evidence: `VIDEO_URL.txt`
 - [x] **G7-05** `SUBMISSION.md` — exact contents, live URL, credentials, working / incomplete / next (R21, R22)
   - Evidence: `SUBMISSION.md`
@@ -253,6 +253,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner bug report: a user who left (or signed out) stayed in the header avatars. Causes: DELETE ran only on React unmount (not on tab/window close), the 25 s TTL was the only fallback, sign-out did not clear presence, and a stale tab kept beating on the shared cookie as whoever signed in next. Fixes: `pagehide` leave, heartbeat 5 s / TTL 15 s, `DELETE /api/session` clears the user's rows (`leaveAllDocuments`), heartbeat body carries `userId` and a mismatch → 401 which stops that tab's beating; `fetchApi` now returns `status`. +1 test (75). Checked: curl (leave, sign-out, stale-tab 401, missing body 400) and in the browser (Alice listed while open, gone ≤ 2 s after navigating away) | Accepted. Changed: my first hook had a lint error (`let timer`) found by `verify`. Not tested: a real tab/window close (`pagehide`); the built-in browser cannot close its own tab, so the TTL fallback covers it | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner bug: "Couldn't sign out" on the live site. Cause: my sign-out change cleared presence first, and production Turso has no `document_presence` table yet → 500 (reproduced with curl). Fix: session cookie is ended first and the presence cleanup is best-effort (logged, never blocks). The real fix for presence on production is still `db:push` | Accepted. Lesson: a new table makes every code path that touches it fail on a database that has not been pushed; deploy order is schema first, code second | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner decision after a session bug report (Alice's page showed Bob after going back): removed the live "who is viewing" feature entirely (table, service, `/presence` route, `usePresence`, tests, sign-out cleanup); header keeps only `DocumentOwner` (owner avatar + name, always visible). Cause of the "Bob" switch: the session is one cookie per browser, so signing in as Bob in another tab of the same browser replaces Alice's cookie — not a presence bug, but presence's stale-tab beating made it worse. 69 tests, verify green | Accepted. Rejected (by the owner): presence as a stretch feature; it added a production schema dependency and two production incidents (sign-out 500) for little demo value. Seeded Arthur and Rama stay | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G7-04: owner recorded the walkthrough on Loom; link saved in `VIDEO_URL.txt`; added `docs/VIDEO_SCRIPT_SIMPLE.md` (WhatsApp-friendly script) | Accepted. Not checked by me: the video's length, content, or that the Loom link is viewable without sign-in | — |
 
 ## 4. Issues & decisions
 
