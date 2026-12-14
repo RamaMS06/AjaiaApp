@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G2 Walking skeleton |
-| Next task | G2-01 — pin all dependency versions (remove `^`), then G2-02 engineering harness |
-| Blockers | None. G2-06 (deploy) needs G2-02..05 first |
-| Last `npm run verify` | n/a (script not created yet) |
+| Active gate | G2 Walking skeleton (G2-01, G2-02 done) |
+| Next task | G2-03 — database schema, client, seed (then G2-04 auth, G2-05 health, G2-06 deploy) |
+| Blockers | None. G2-06 (deploy) needs G2-03..05 first |
+| Last `npm run verify` | green (2026-12-14, 8 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -24,7 +24,6 @@ Already done outside the checklist (by the owner):
 
 Known gaps:
 
-- Some dependencies still use `^` ranges (e.g. `@tiptap/react`) — violates the pinning rule; fix in G2-01
 - Turso has no tables or seed data yet (needs G2-03, then `db:push` + `db:seed` against production)
 
 ### Open questions
@@ -74,12 +73,12 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 
 ### G2 — Walking skeleton deployed
 
-- [ ] **G2-01** Scaffold Next.js + TypeScript + Tailwind + shadcn/ui; pin versions
+- [x] **G2-01** Scaffold Next.js + TypeScript + Tailwind + shadcn/ui; pin versions
   - Files: `package.json`, configs, `src/app/layout.tsx`, `src/components/ui/*`
   - Done when: `npm run dev` serves a page; versions pinned (no `^`)
   - Verify: `npm run build`
   - Evidence: `docs/evidence/g2-01-build.txt`
-- [ ] **G2-02** Engineering harness
+- [x] **G2-02** Engineering harness
   - Files: `package.json` scripts, ESLint, Prettier, `vitest.config.ts`, `.env.example`, `src/lib/contracts.ts`, `src/server/errors.ts`
   - Done when: `npm run verify` runs typecheck + lint + test + build and passes
   - Verify: `npm run verify`
@@ -220,9 +219,14 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | Date | Tool | Work done | AI output accepted / changed / rejected | Duration |
 |---|---|---|---|---|
 | 2026-12-14 | Claude Code (Opus) | Scoping and planning dialogue; created knowledge harness (G0–G1) | Accepted: stack, gate structure. Changed: dropped `wireframes.md` and Copilot pointer as redundant; moved ADRs from PLAN to ARCHITECTURE. Rejected: external SDLC frameworks (Spec Kit tooling, Superpowers) as overhead for the timebox | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G2-01 pinned dependencies; G2-02 added verify/typecheck/test scripts, Prettier, Vitest config, `.env.example`, `contracts.ts`, `errors.ts` + error tests | Accepted: pin-to-installed approach. Changed: added `.gitignore` exception and `server-only` test stub | — |
 
 ## 4. Issues & decisions
 
 | Date | Issue / decision | Cause / reason | Resolution | Commit |
 |---|---|---|---|---|
 | 2026-12-14 | All artifacts in English | Submission is reviewed in English | Rule added to `AGENTS.md` §5.9 | — |
+| 2026-12-14 | Dependencies used `^` ranges | Violates the pinning rule | All versions pinned to the installed ones; lockfile refreshed; build unchanged (G2-01) | — |
+| 2026-12-14 | `.env.example` was git-ignored | `.gitignore` ignores `.env*` | Added `!.env.example` exception (G2-02) | — |
+| 2026-12-14 | `server-only` throws under Vitest | The package only resolves inside the Next.js server bundle | Aliased to an empty stub in `vitest.config.ts` (`tests/stubs/server-only.ts`) | — |
+| 2026-12-14 | Vitest warns about ESM syntax in `vitest.config.ts` | No `"type": "module"` in `package.json` | Harmless warning; left as is to keep the filename from the task list | — |
