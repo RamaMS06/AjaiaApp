@@ -1,0 +1,2 @@
+7b89495 (HEAD -> main, origin/main) chore: scaffold Next.js app with pinned dependencies
+ce06a18 (tag: g1-design, tag: g0-scope) docs: bootstrap project knowledge

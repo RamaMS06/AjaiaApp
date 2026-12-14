@@ -51,6 +51,18 @@ Exact versions are pinned in `package.json`. That file — not memory — is the
 9. **Language:** all code, comments, docs, commits, and UI copy are in English.
 10. Keep it simple: no DI containers, repository interfaces, or abstractions without a second use.
 
+### Code conventions
+
+- **Functions:** one function, one job, roughly 30 lines at most. Name them with a verb (`createDocument`, `revokeShare`). Early returns over deep nesting.
+- **Reuse:** extract a shared function or component only when a second real use exists. Do not build for imagined reuse.
+- **Components:** one component per file, explicitly typed props, named exports. Presentational components receive data via props and do not call the API themselves.
+- **UI primitives:** use `src/components/ui` (shadcn). Variants go through `cva`; never copy-paste a component to restyle it.
+- **Types:** TypeScript strict, no `any`. Derive types from zod (`z.infer`) instead of rewriting them.
+- **Errors:** throw `AppError`; never leave an empty `catch`. Surface user-facing errors as toasts or inline messages.
+- **Comments:** explain *why*, not *what*. No commented-out code.
+- **Reference implementation:** once the first route and the first component exist, new ones follow them. Record their paths here: _route: TBD (G3-01) · component: TBD (G3-02)_.
+- Lint, typecheck, and `npm run verify` enforce what they can; do not rely on remembering these rules.
+
 ## 6. Anti-hallucination rules
 
 - Check library APIs against the **installed** version (`package.json`, `node_modules/**/*.d.ts`, or the official docs for that version) — not from memory. TipTap, Next.js, and Drizzle change APIs between majors.

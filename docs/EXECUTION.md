@@ -8,14 +8,27 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G1 Design |
-| Next task | G1-04 — commit and tag `g0-scope`, `g1-design` |
-| Blockers | Before G2: Turso and Vercel accounts (free tier) must be created by the owner |
-| Last `npm run verify` | n/a (no app code yet) |
-| Last agent / tool | Claude Code (Opus) |
+| Active gate | G2 Walking skeleton |
+| Next task | G2-01 — pin all dependency versions (remove `^`), then G2-02 engineering harness |
+| Blockers | None. G2-06 (deploy) needs G2-02..05 first |
+| Last `npm run verify` | n/a (script not created yet) |
+| Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
+Already done outside the checklist (by the owner):
+
+- Next.js 16 scaffold committed and pushed to GitHub (`origin/main`)
+- Turso database `ajaia-docs` created
+- Vercel project linked (`.vercel/`), env vars set for Production: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `SESSION_SECRET`
+- Local `.env` exists (git-ignored)
+
+Known gaps:
+
+- Some dependencies still use `^` ranges (e.g. `@tiptap/react`) — violates the pinning rule; fix in G2-01
+- Turso has no tables or seed data yet (needs G2-03, then `db:push` + `db:seed` against production)
+
 ### Open questions
+
 - _none_
 
 ---
@@ -25,6 +38,7 @@
 Legend — **Files**: what the task may touch · **Done when**: exit criteria (AC-IDs from `docs/PLAN.md`) · **Verify**: how to check · **Evidence**: proof path under `docs/evidence/`.
 
 ### G0 — Scope locked
+
 - [x] **G0-01** Brief captured verbatim
   - Files: `docs/ASSIGNMENT.md`
   - Done when: full brief present, marked read-only
@@ -37,7 +51,8 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Evidence: `docs/PLAN.md`
 
 ### G1 — Design ready
-- [x] **G1-01** Agent harness
+
+- [ ] **G1-01** Agent harness
   - Files: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`
   - Done when: read order, rules, commands, gate procedure, session protocol documented; pointers contain no rules
   - Verify: read `AGENTS.md`
@@ -52,12 +67,13 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: ADRs, data model, API table, folder layout, wireframes present
   - Verify: read the file
   - Evidence: `docs/ARCHITECTURE.md`
-- [ ] **G1-04** Commit and tag
+- [x] **G1-04** Commit and tag
   - Done when: commit `docs: bootstrap project knowledge`, tags `g0-scope` and `g1-design`
   - Verify: `git log --oneline --decorate -1`
   - Evidence: `docs/evidence/g1-04-git-log.txt`
 
 ### G2 — Walking skeleton deployed
+
 - [ ] **G2-01** Scaffold Next.js + TypeScript + Tailwind + shadcn/ui; pin versions
   - Files: `package.json`, configs, `src/app/layout.tsx`, `src/components/ui/*`
   - Done when: `npm run dev` serves a page; versions pinned (no `^`)
@@ -90,6 +106,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Evidence: `docs/evidence/g2-06-live.png`, `docs/evidence/g2-06-health.txt`
 
 ### G3 — Documents and editor
+
 - [ ] **G3-01** Document service + API
   - Files: `src/server/services/documents.ts`, `src/app/api/documents/route.ts`, `src/app/api/documents/[id]/route.ts`
   - Done when: list (owned + shared), create, get, update (title/content with `updatedAt` check → 409), delete (owner only); zod-validated
@@ -117,6 +134,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Evidence: `docs/evidence/g3-05-persisted.png`
 
 ### G4 — Sharing and access
+
 - [ ] **G4-01** `getAccess()` + unit tests
   - Files: `src/server/services/access.ts`, `tests/access.test.ts`
   - Done when: returns owner / editor / viewer / null; tests cover all four plus capability checks (canEdit, canShare) (R17)
@@ -144,6 +162,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Evidence: `docs/evidence/g4-05-bob-dashboard.png`, `docs/evidence/g4-05-bob-viewer.png`
 
 ### G5 — File import
+
 - [ ] **G5-01** Import converter + tests
   - Files: `src/server/services/import.ts`, `tests/import.test.ts`, `samples/*`
   - Done when: `.md` → TipTap JSON keeps headings, lists, bold, italic; `.txt` → paragraphs; title from first heading or filename (AC-7, AC-8)
@@ -161,6 +180,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Evidence: `docs/evidence/g5-03-import.png`
 
 ### G6 — Release candidate
+
 - [ ] **G6-01** Error and loading states
   - Files: `src/app/**/loading.tsx`, `src/app/**/error.tsx`, `src/app/**/not-found.tsx`
   - Done when: loading, not-found, and error boundaries exist for dashboard and editor
@@ -179,6 +199,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Evidence: `docs/evidence/g6-04-verify.txt`
 
 ### G7 — Submission
+
 - [ ] **G7-01** README — setup, run, env, seeded accounts, supported file types, live URL (R7, R14, R21)
   - Evidence: `README.md`
 - [ ] **G7-02** Architecture note finalized — priorities, ADRs, tradeoffs, what's next (R18, R22)
