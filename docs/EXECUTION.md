@@ -8,9 +8,9 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G2 Walking skeleton (G2-01..G2-05 done) |
-| Next task | G2-06 — deploy to Vercel + Turso (db:push + db:seed on Turso first) |
-| Blockers | None. G2-06 touches production (Turso data, Vercel deploy): needs the owner's go-ahead |
+| Active gate | G2 complete — ready to tag `g2-skeleton`; next gate G3 |
+| Next task | G3-01 — document service + API (name the wireframe from ARCHITECTURE §7 before each UI task) |
+| Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 12 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
@@ -21,10 +21,10 @@ Already done outside the checklist (by the owner):
 - Turso database `ajaia-docs` created
 - Vercel project linked (`.vercel/`), env vars set for Production: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `SESSION_SECRET`
 - Local `.env` exists (git-ignored)
+- Live URL: https://ajaia-app-bice.vercel.app (Vercel auto-deploys on push to `main`); Turso has schema + seed (G2-06)
 
 Known gaps:
 
-- Turso has no tables or seed data yet (G2-03 scripts exist; run `db:push` + `db:seed` against production as part of G2-06)
 
 ### Open questions
 
@@ -98,7 +98,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: `GET /api/health` → `{ ok: true, db: "ok" }`
   - Verify: `curl /api/health`
   - Evidence: `docs/evidence/g2-05-health.txt`
-- [ ] **G2-06** Deploy to Vercel + Turso
+- [x] **G2-06** Deploy to Vercel + Turso
   - Files: `README.md` (deploy section draft)
   - Done when: live URL serves login; `/api/health` is ok in production; seed applied to Turso (R15, R23)
   - Verify: open live URL, `curl <live>/api/health`
@@ -223,6 +223,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-03: Drizzle schema, libSQL client, idempotent seed, `db:push`/`db:seed`/`db:reset` scripts, verified on local SQLite | Accepted: seed data design. Changed: replaced an empty `catch` in `drizzle.config.ts` with an `existsSync` check (AGENTS §5 forbids empty catch) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-04: signed-cookie session (`token.ts`, `session.ts`), `/api/session` GET/POST/DELETE, route wrapper `src/server/api.ts`, login page + `LoginForm`, token tests; smoke-tested with curl and in the browser | Accepted: wireframe ① login layout. Changed: added `GET /api/session` to exercise `requireUser()`. Process note: user questioned building UI before a wireframe — wireframes exist in ARCHITECTURE §7; agreed to name the source wireframe before each UI task | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-05: `GET /api/health` (`select 1`, 503 on failure), checked against the production build | Accepted. Changed: added `await connection()` so Cache Components does not prerender the check at build time | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G2-06: applied schema + seed to production Turso, pushed `main`, Vercel auto-deployed; checked live `/api/health`, login and session cookie; README deploy draft | Accepted. Changed: Vercel Sensitive vars cannot be pulled, so the owner supplied Turso credentials via a git-ignored `.env.production.local` | — |
 
 ## 4. Issues & decisions
 
@@ -239,3 +240,4 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Files beyond the G2-04 list: `src/server/auth/token.ts`, `src/server/api.ts`, `src/components/auth/LoginForm.tsx` | Pure signing split out so it can be unit-tested without the DB; §5.1 route pattern needs a wrapper that maps `AppError`; client form needs its own component | Kept minimal; `GET /api/session` added to the API table | — |
 | 2026-12-14 | Login redirects to `/documents`, which 404s | Dashboard is G3-02 | Expected until G3-02 | — |
 | 2026-12-14 | Scaffold fonts not applied (page renders serif) | `globals.css` from the scaffold does not set Geist on `body` | Cosmetic; fix in G3 with the first real layout | — |
+| 2026-12-14 | `vercel env pull` returned placeholders | Production vars are marked Sensitive | Owner filled `.env.production.local` (git-ignored) with Turso URL/token; delete it after G2-06 | — |

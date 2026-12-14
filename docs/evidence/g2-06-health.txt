@@ -1,0 +1,11 @@
+$ curl -si https://ajaia-app-bice.vercel.app/api/health
+HTTP/2 200 
+{"ok":true,"db":"ok"}
+$ curl -s https://ajaia-app-bice.vercel.app/login | grep users
+alice@ajaia.dev
+bob@ajaia.dev
+carol@ajaia.dev
+$ POST https://ajaia-app-bice.vercel.app/api/session (Alice)
+HTTP/2 200 
+set-cookie: ajaia_session=user-alice.<sig>; Path=/; Expires=Mon, 21 Dec 2026 13:13:55 GMT; Max-Age=604800; Secure; HttpOnly; SameSite=lax
+{"user":{"id":"user-alice","email":"alice@ajaia.dev","name":"Alice","color":"#7c3aed"}}
