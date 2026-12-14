@@ -55,6 +55,11 @@ export function DocumentEditor({ document, editable }: DocumentEditorProps) {
           </div>
         )}
       </header>
+      {!editable && (
+        <p role="status" className="border-b bg-muted px-4 py-2 text-sm text-muted-foreground">
+          View only — you can read this document but not change it.
+        </p>
+      )}
       <Editor
         initialContent={document.content}
         editable={editable}

@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G4 Sharing and access (G4-01 to G4-04 done) |
-| Next task | G4-05 — Owned vs shared + viewer mode (dashboard sections already done; remaining: "View only" banner in the editor for viewers; verify as Bob) |
+| Active gate | G4 Sharing and access (G4-01 to G4-05 done) |
+| Next task | G5-01 — Import converter + tests (then tag `g4-sharing`) |
 | Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 34 tests) |
 | Last agent / tool | Claude Code |
@@ -154,7 +154,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: add, change role, revoke, inline errors; owner-only button
   - Verify: manual as Alice
   - Evidence: `docs/evidence/g4-04-share-dialog.png`
-- [ ] **G4-05** Owned vs shared + viewer mode
+- [x] **G4-05** Owned vs shared + viewer mode
   - Files: `src/components/documents/*`, `src/components/editor/*`
   - Done when: two sections with role badges (AC-10); viewer sees a disabled toolbar and "View only" banner (AC-13)
   - Verify: manual as Bob
@@ -233,6 +233,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-02: shares service (list/add/change role/revoke), `/api/documents/[id]/shares` and `/shares/[userId]` routes, share contracts, shared `tests/helpers/testDb.ts`, `tests/shares.test.ts` (8 tests); curl-tested as Alice/Bob/Carol (14 scenarios) | Accepted. Changed: `POST` only adds (duplicates rejected per AC-12), role change moved to `PATCH /shares/:userId`, so ARCHITECTURE's API table was updated | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-03: no code change needed — `documents.ts` already routes every operation through `getAccess()` (done in G3-01). Curl-checked as Carol/Bob/Alice after `db:reset`: no access → 404 on get/update/delete (same body as a nonexistent id), viewer write/delete → 403, editor delete/share → 403, revoke → 404 + empty list | Accepted. Changed: first dev-server start used the wrong port flag (`npm run dev -p`); restarted with `npx next dev -p 3111`; DB reset again afterwards so seed data is clean | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-04: `ShareDialog` (+ `ShareRow`, `RoleSelect`) per ARCHITECTURE §7 share-dialog wireframe; owner-only Share button in the `DocumentEditor` header; checked in the browser as Alice (list, unknown / self / duplicate errors inline, add, change role, remove, DB confirmed each time) and as Bob (no button) | Accepted. Changed: native `<select>` for roles instead of a new shadcn component (no new dependency, built-in a11y) | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G4-05: "View only" banner in `DocumentEditor` for non-editors (dashboard sections and badges were already done in G3-02); checked as Bob (dashboard: Owner / Editor / Viewer badges; Private notes shared as viewer → banner, disabled toolbar, read-only content, no Share button) | Accepted. Changed: shared Alice's Private notes with Bob via the API just for the test, then `db:reset` | — |
 
 ## 4. Issues & decisions
 
