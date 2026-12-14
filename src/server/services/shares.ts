@@ -1,6 +1,6 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
-import type { ShareEntry, ShareList, ShareRole } from "@/lib/contracts";
+import { and, asc, eq, notInArray, or, sql } from "drizzle-orm";
+import type { ShareCandidate, ShareEntry, ShareList, ShareRole } from "@/lib/contracts";
 import { db } from "@/server/db/client";
 import { documentShares, documents, users } from "@/server/db/schema";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/server/errors";
@@ -112,4 +112,40 @@ export async function revokeShare(
   await db
     .delete(documentShares)
     .where(and(eq(documentShares.documentId, documentId), eq(documentShares.userId, targetUserId)));
+}
+
+const MAX_CANDIDATES = 5;
+
+/** `%` and `_` in the search text must match themselves, not act as wildcards. */
+const likePattern = (q: string) => `%${q.toLowerCase().replace(/[\\%_]/g, "\\$&")}%`;
+
+/** People who can still be added to the document, filtered by name or email. Owner only. */
+export async function searchShareCandidates(
+  userId: string,
+  documentId: string,
+  q: string,
+): Promise<ShareCandidate[]> {
+  await requireShareAccess(userId, documentId);
+
+  const collaborators = await db
+    .select({ id: documentShares.userId })
+    .from(documentShares)
+    .where(eq(documentShares.documentId, documentId));
+  const excluded = [userId, ...collaborators.map((row) => row.id)];
+
+  const pattern = likePattern(q);
+  return db
+    .select(personColumns)
+    .from(users)
+    .where(
+      and(
+        notInArray(users.id, excluded),
+        or(
+          sql`lower(${users.name}) like ${pattern} escape '\\'`,
+          sql`lower(${users.email}) like ${pattern} escape '\\'`,
+        ),
+      ),
+    )
+    .orderBy(asc(users.name))
+    .limit(MAX_CANDIDATES);
 }

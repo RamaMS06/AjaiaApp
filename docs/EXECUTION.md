@@ -11,7 +11,7 @@
 | Active gate | G6 Release candidate (G6-01, G6-02 done) |
 | Next task | G6-03 — Production smoke test on the live URL (push + `npx vercel --prod` first, because Vercel did not auto-build the last push; then `db:reset` on production — a deliberate override, see Issues) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 67 tests) |
+| Last `npm run verify` | green (2026-12-14, 71 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -241,6 +241,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G6-02: `/code-review` (high) over `src` + `tests` → 8 findings; `/simplify` → 2 cleanups. Fixed 6 (import/save size mismatch, offline-stuck UI via new `fetchApi`, chunked uploads, concurrent duplicate share, missing documents-service tests, unused dependency); skipped 2 with reasons. 53 → 65 tests; mutation-checked; browser re-checked offline Import / Share | Accepted: all fixes. Rejected/skipped: demoted-editor read-only state and further splitting of `ShareDialog` (recorded in `g6-02-review.md`). Changed: ran the review angles inline rather than spawning agents | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner feedback after the first live deploy: (1) delete UI — `DocumentRowMenu` ("⋯" → Delete… → confirm dialog) on owner rows; (2) `/login` redirects when already signed in; (3) role summary chips ("Owner 2 · Editor 1") on the login cards and in the dashboard header via `RoleSummary` + `getRoleCounts()` (2 tests). Browser-tested: Cancel keeps the document, Delete removes it, header counts update, shares cascade-deleted | Accepted. Changed: none rejected. Not in the original checklist (the wireframe's "⋯" menu was never built) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner feedback: sign-in showed a frozen "Signing in…" with no motion, no logo. Added `Spinner`, `Brand` (logo mark + wordmark, login page and dashboard header) and `PageLoading` (used by both `loading.tsx`); spinners on Sign in / New document / Import / Delete; `LoginForm` now uses `fetchApi` so a network failure resets the button. Browser-checked: spinner while pending, completes to the dashboard, offline → button resets + toast | Accepted. Changed: the logo is a **placeholder mark** (no official Ajaia asset in the repo); it lives only in `src/components/Brand.tsx` so the official file can replace it | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | Owner request: share dialog user search. `GET /api/documents/:id/share-candidates?q=` (`searchShareCandidates`, owner-only, excludes owner and current collaborators, name/email substring, max 5, LIKE wildcards escaped), `useShareCandidates` (debounced, drops stale responses), `UserSearchInput` (ARIA combobox: arrows, Enter, Escape closes the list before the dialog); 4 tests; browser-checked: suggestions on open, filtering, Enter to pick, add, added person leaves the list, Escape order | Accepted. Changed: Enter on a suggestion fills the field and does not submit, so role can still be chosen before Add | — |
 
 ## 4. Issues & decisions
 
@@ -311,3 +312,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Document delete is owner-only and permanent, behind a confirm dialog | `DELETE /api/documents/:id` already existed (G3-01); FK cascade removes the share rows | UI added; collaborators still cannot leave a shared document (next-step candidate) | — |
 | 2026-12-14 | Ajaia logo is a placeholder | The repo has no official logo and none was provided | `Brand.tsx` draws a simple "A" mark; replace the SVG (or render `<Image src="/logo.svg">`) with the official asset; favicon unchanged | — |
 | 2026-12-14 | `LoginForm` was missed by the G6-02 network-error fix | It still used raw `fetch`, so an unreachable server left it disabled | Uses `fetchApi` like the other call sites | — |
+| 2026-12-14 | User search is owner-only and scoped to the document | An open user directory would let anyone enumerate accounts | Same `requireShareAccess` as the other share routes: editor 403, stranger 404; results exclude people who already have access | — |
+| 2026-12-14 | Typing a full email still works without picking a suggestion | The search is a convenience; the add endpoint validates unknown email / self / duplicate (AC-12) | Free text kept; errors stay inline | — |
+| 2026-12-14 | Added `parseQuery()` to `src/server/api.ts` | The route pattern parses input with a zod schema; query strings had no helper | Used by the new route only so far | — |

@@ -119,3 +119,41 @@ describe("revokeShare", () => {
     expect(await getAccess(BOB, "doc-1")).toBe("editor"); // an editor cannot remove themselves via the API
   });
 });
+
+describe("searchShareCandidates", () => {
+  const names = (people: { name: string }[]) => people.map((person) => person.name);
+
+  it("lists everyone who can still be added, never the owner or current collaborators", async () => {
+    expect(names(await shares.searchShareCandidates(ALICE, "doc-1", ""))).toEqual([
+      "bob",
+      "carol",
+      "dave",
+    ]);
+    await shares.addShare(ALICE, "doc-1", { email: "bob@test.dev", role: "viewer" });
+    expect(names(await shares.searchShareCandidates(ALICE, "doc-1", ""))).toEqual([
+      "carol",
+      "dave",
+    ]);
+  });
+
+  it("matches name or email, case-insensitively, as a substring", async () => {
+    expect(names(await shares.searchShareCandidates(ALICE, "doc-1", "CAR"))).toEqual(["carol"]);
+    expect(names(await shares.searchShareCandidates(ALICE, "doc-1", "ve@test"))).toEqual(["dave"]);
+    expect(await shares.searchShareCandidates(ALICE, "doc-1", "nobody")).toEqual([]);
+  });
+
+  it("treats % and _ as plain characters, not wildcards", async () => {
+    expect(await shares.searchShareCandidates(ALICE, "doc-1", "%")).toEqual([]);
+    expect(await shares.searchShareCandidates(ALICE, "doc-1", "_")).toEqual([]);
+  });
+
+  it("is owner-only: an editor gets 403, a stranger gets 404 (no user list leaks)", async () => {
+    await shares.addShare(ALICE, "doc-1", { email: "bob@test.dev", role: "editor" });
+    await expect(shares.searchShareCandidates(BOB, "doc-1", "")).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(shares.searchShareCandidates(DAVE, "doc-1", "")).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+});

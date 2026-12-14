@@ -1,0 +1,13 @@
+Meeting Notes - Product Sync
+
+Attendees: Alice, Bob, Carol
+
+Decisions
+We will ship a small, working editor first and cut anything that is not needed.
+
+Action items
+Alice finishes the import flow.
+Bob reviews the sharing permissions.
+Carol tests the viewer experience.
+
+Next meeting is on Friday.

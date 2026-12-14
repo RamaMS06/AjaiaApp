@@ -95,6 +95,14 @@ const personSchema = z.object({
   color: z.string(),
 });
 
+export type ShareCandidate = z.infer<typeof personSchema>;
+
+/** `q` matches name or email; empty returns the first few people who can still be added. */
+export const shareCandidateQuerySchema = z.object({ q: z.string().trim().max(100).default("") });
+
+export const shareCandidateListSchema = z.object({ users: z.array(personSchema) });
+export type ShareCandidateList = z.infer<typeof shareCandidateListSchema>;
+
 export const shareEntrySchema = personSchema.extend({ role: shareRoleSchema });
 export type ShareEntry = z.infer<typeof shareEntrySchema>;
 

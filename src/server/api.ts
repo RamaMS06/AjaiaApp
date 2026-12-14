@@ -21,6 +21,11 @@ export async function handle(run: () => Promise<Response>): Promise<Response> {
   }
 }
 
+/** Parses the URL query string with a contracts.ts schema. */
+export function parseQuery<T>(request: Request, schema: ZodType<T>): T {
+  return schema.parse(Object.fromEntries(new URL(request.url).searchParams));
+}
+
 /** Parses a JSON body with a contracts.ts schema; invalid or missing JSON is a 400. */
 export async function parseBody<T>(request: Request, schema: ZodType<T>): Promise<T> {
   const body: unknown = await request.json().catch(() => {

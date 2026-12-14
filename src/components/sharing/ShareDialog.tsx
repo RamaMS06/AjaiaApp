@@ -15,10 +15,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import type { ShareList, ShareRole } from "@/lib/contracts";
+import { useShareCandidates } from "@/hooks/useShareCandidates";
 import { fetchApi } from "@/lib/fetchApi";
 import { RoleSelect } from "./RoleSelect";
+import { UserSearchInput } from "./UserSearchInput";
 import { ShareRow } from "./ShareRow";
 
 type ShareDialogProps = {
@@ -41,6 +42,13 @@ export function ShareDialog({ documentId, title }: ShareDialogProps) {
   const [role, setRole] = useState<ShareRole>("editor");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { candidates, loading: searching } = useShareCandidates({
+    documentId,
+    query: email,
+    enabled: open && searchOpen,
+    refreshKey: list?.shares.length ?? 0,
+  });
 
   async function loadShares() {
     const result = await fetchApi(base, undefined, "Couldn't load who has access");
@@ -102,13 +110,14 @@ export function ShareDialog({ documentId, title }: ShareDialogProps) {
           <DialogDescription>Only people you add here can open this document.</DialogDescription>
         </DialogHeader>
         <form onSubmit={addPerson} className="flex gap-2">
-          <Input
-            type="email"
-            required
-            aria-label="Email address"
-            placeholder="bob@ajaia.dev"
+          <UserSearchInput
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={setEmail}
+            onPick={(person) => setEmail(person.email)}
+            suggestions={candidates}
+            loading={searching}
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
           />
           <RoleSelect value={role} onChange={setRole} label="Role for new person" />
           <Button type="submit" disabled={pending || email.trim() === ""}>
