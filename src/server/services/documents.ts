@@ -11,6 +11,7 @@ import { db } from "@/server/db/client";
 import { documentShares, documents, users } from "@/server/db/schema";
 import { ConflictError, ForbiddenError, NotFoundError } from "@/server/errors";
 import { canDelete, canEdit, getAccess } from "./access";
+import { convertUpload } from "./import";
 
 const DEFAULT_TITLE = "Untitled document";
 
@@ -50,15 +51,25 @@ export async function listDocuments(userId: string): Promise<DocumentList> {
   };
 }
 
-export async function createDocument(userId: string, title?: string): Promise<DocumentDetail> {
+export async function createDocument(
+  userId: string,
+  title?: string,
+  content?: Record<string, unknown>,
+): Promise<DocumentDetail> {
   const id = crypto.randomUUID();
   await db.insert(documents).values({
     id,
     ownerId: userId,
     title: title ?? DEFAULT_TITLE,
+    ...(content && { contentJson: JSON.stringify(content) }),
     updatedAt: new Date(),
   });
   return getDocument(userId, id);
+}
+
+export async function importDocument(userId: string, file: File): Promise<DocumentDetail> {
+  const { title, content } = await convertUpload(file);
+  return createDocument(userId, title, content);
 }
 
 export async function getDocument(userId: string, documentId: string): Promise<DocumentDetail> {

@@ -1,0 +1,26 @@
+# 1. unauthenticated -> 401
+{"error":{"code":"unauthorized","message":"Please sign in"}} [401]
+# 2. valid .md (AC-7): title from first heading, content kept
+[201]
+title: Project kickoff | role: owner
+blocks: [('heading', 1), ('paragraph', None), ('heading', 2), ('bulletList', None), ('heading', 3), ('orderedList', None), ('heading', 3), ('paragraph', None)]
+# 3. valid .txt (AC-8): one paragraph per block
+[201]
+title: plain | blocks: ['paragraph', 'paragraph', 'paragraph', 'paragraph']
+# 4. .pdf -> 415 (AC-9)
+{"error":{"code":"unsupported_media_type","message":"Only .md and .txt files can be imported"}} [415]
+# 5. .txt with an image MIME type -> 415
+{"error":{"code":"unsupported_media_type","message":"Only .md and .txt files can be imported"}} [415]
+# 6. 1 MB + 1 byte -> 413 (AC-9)
+{"error":{"code":"payload_too_large","message":"File is larger than 1 MB"}} [413]
+# 7. 3 MB -> 413 via Content-Length, before reading the body
+{"error":{"code":"payload_too_large","message":"File is larger than 1 MB"}} [413]
+# 8. exactly 1 MB -> 201
+[201]
+# 9. no file field -> 400
+{"error":{"code":"validation_error","message":"Choose a file to import"}} [400]
+# 10. JSON body instead of multipart -> 400
+{"error":{"code":"validation_error","message":"Send the file as multipart form data"}} [400]
+# 11. imported docs belong to the importer: Alice lists them; Bob does not see them
+alice owns: ['exact', 'plain', 'Project kickoff', 'Q1 Planning', 'Private notes']
+bob owns: ['Product brief'] | shared: ['Q1 Planning']

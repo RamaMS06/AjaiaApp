@@ -3,7 +3,8 @@ import { getSchema } from "@tiptap/core";
 import { Node as ProseNode } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
-import { convertMarkdown, convertPlainText } from "@/server/services/import";
+import { IMPORT_MAX_BYTES } from "@/lib/contracts";
+import { convertMarkdown, convertPlainText, convertUpload } from "@/server/services/import";
 
 type Node = {
   type: string;
@@ -129,5 +130,56 @@ describe("convertPlainText", () => {
     expect(result.title).toBe("My notes");
     expect(blocks(result.content).every((node) => node.type === "paragraph")).toBe(true);
     expect(blocks(result.content)[1].content?.[0].marks).toBeUndefined();
+  });
+});
+
+describe("convertUpload", () => {
+  const upload = (body: BlobPart, name: string, type = "") => new File([body], name, { type });
+
+  it("converts a .md file by extension, even with an empty MIME type", async () => {
+    const result = await convertUpload(upload("# Title\n\nbody", "a.md"));
+    expect(result.title).toBe("Title");
+  });
+
+  it("treats .MD and .txt case-insensitively and by the right converter", async () => {
+    expect(
+      (await convertUpload(upload("# x", "A.MD", "text/markdown"))).content.content?.[0].type,
+    ).toBe("heading");
+    expect(
+      (await convertUpload(upload("# x", "a.txt", "text/plain"))).content.content?.[0].type,
+    ).toBe("paragraph");
+  });
+
+  it("rejects other extensions with 415 (AC-9)", async () => {
+    await expect(convertUpload(upload("x", "a.pdf", "application/pdf"))).rejects.toMatchObject({
+      status: 415,
+      message: "Only .md and .txt files can be imported",
+    });
+    await expect(convertUpload(upload("x", "noextension"))).rejects.toMatchObject({ status: 415 });
+  });
+
+  it("rejects a supported extension with a clearly different MIME type", async () => {
+    await expect(convertUpload(upload("x", "a.txt", "image/png"))).rejects.toMatchObject({
+      status: 415,
+    });
+  });
+
+  it("rejects files over 1 MB with 413, and accepts exactly 1 MB (AC-9)", async () => {
+    const tooBig = upload("a".repeat(IMPORT_MAX_BYTES + 1), "big.txt");
+    await expect(convertUpload(tooBig)).rejects.toMatchObject({
+      status: 413,
+      message: "File is larger than 1 MB",
+    });
+    await expect(
+      convertUpload(upload("a".repeat(IMPORT_MAX_BYTES), "ok.txt")),
+    ).resolves.toBeDefined();
+  });
+
+  it("rejects empty files and binary content with 400", async () => {
+    await expect(convertUpload(upload("", "a.txt"))).rejects.toMatchObject({ status: 400 });
+    await expect(
+      convertUpload(upload(new Uint8Array([0xff, 0xfe, 0x00]), "a.txt")),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(convertUpload(upload("ab\0cd", "a.md"))).rejects.toMatchObject({ status: 400 });
   });
 });

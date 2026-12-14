@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G5 File import (G5-01 done) |
-| Next task | G5-02 — Import API (multipart upload, extension / MIME / 1 MB checks) |
+| Active gate | G5 File import (G5-01, G5-02 done) |
+| Next task | G5-03 — Import UI (`ImportButton`: states `.md`, `.txt` · max 1 MB; success opens the new document; errors as toast) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 46 tests) |
+| Last `npm run verify` | green (2026-12-14, 52 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -167,7 +167,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: `.md` → TipTap JSON keeps headings, lists, bold, italic; `.txt` → paragraphs; title from first heading or filename (AC-7, AC-8)
   - Verify: `npm test`
   - Evidence: `docs/evidence/g5-01-vitest.txt`
-- [ ] **G5-02** Import API
+- [x] **G5-02** Import API
   - Files: `src/app/api/documents/import/route.ts`
   - Done when: multipart upload; extension, MIME, and 1 MB limit enforced with clear errors (AC-9)
   - Verify: curl with a valid `.md`, a `.pdf`, and an oversized file
@@ -235,6 +235,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-04: `ShareDialog` (+ `ShareRow`, `RoleSelect`) per ARCHITECTURE §7 share-dialog wireframe; owner-only Share button in the `DocumentEditor` header; checked in the browser as Alice (list, unknown / self / duplicate errors inline, add, change role, remove, DB confirmed each time) and as Bob (no button) | Accepted. Changed: native `<select>` for roles instead of a new shadcn component (no new dependency, built-in a11y) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-05: "View only" banner in `DocumentEditor` for non-editors (dashboard sections and badges were already done in G3-02); checked as Bob (dashboard: Owner / Editor / Viewer badges; Private notes shared as viewer → banner, disabled toolbar, read-only content, no Share button) | Accepted. Changed: shared Alice's Private notes with Bob via the API just for the test, then `db:reset` | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G5-01: `src/server/services/import.ts` (`convertMarkdown`, `convertPlainText`), `samples/notes.md` + `samples/plain.txt`, `tests/import.test.ts` (12 tests, incl. loading the output into the real TipTap schema); mutation-checked (H3 clamp) | Accepted. Changed: walks `marked` tokens instead of Markdown → HTML → JSON (ADR-07) so no DOM is needed on the server; added text-node merging and canonical mark order after the schema round-trip test showed differences; my first round-trip assertion compared a node with itself — rewritten | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G5-02: `POST /api/documents/import` (multipart `file` field), `convertUpload()` validation in `import.ts`, `importDocument()` + optional `content` on `createDocument()` in `documents.ts`, `IMPORT_*` constants in contracts, 6 more unit tests; curl-checked 11 scenarios incl. `.pdf`, 1 MB + 1 byte, exactly 1 MB, 3 MB | Accepted. Changed: route checks `requireUser()` before parsing (multipart cannot use a zod body schema, so §5.1 order is adapted); oversized uploads rejected from `Content-Length` before the body is read | — |
 
 ## 4. Issues & decisions
 
@@ -282,3 +283,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Import converter uses `marked` tokens, not HTML (deviates from ADR-07 wording) | `@tiptap/html` needs a DOM on the server; walking tokens is DOM-free, testable, and can only emit schema nodes | `marked` stays (already pinned); `@tiptap/html` is unused by the converter | — |
 | 2026-12-14 | Unsupported Markdown degrades, never errors | Schema is intentionally small (see StarterKit row) | Links / strikethrough keep their text; blockquotes unwrap; code blocks and raw HTML become plain paragraphs; horizontal rules are dropped; `####`+ become H3 | — |
 | 2026-12-14 | Title rule | AC-7 | First heading's plain text, else filename without extension, else "Untitled document"; max 200 chars. The heading also stays in the body | — |
+| 2026-12-14 | Upload validation: extension decides, MIME only vetoes | Browsers send an empty or generic type for `.md` | Allowed MIME: `text/markdown`, `text/x-markdown`, `text/plain`, or empty; anything else → 415. Over 1 MB → 413; empty file, non-UTF-8 or NUL bytes → 400 | — |
+| 2026-12-14 | Import route is not zod-parsed | Body is `multipart/form-data`, not JSON | `requireUser()` first, then `formData()` and `file instanceof File`; all failures are `AppError`s. Everything else still goes through the service | — |
+| 2026-12-14 | Vercel caps request bodies at 4.5 MB | Platform limit, above our 1 MB | No action: the app limit is lower and is enforced first | — |

@@ -99,3 +99,8 @@ export const shareListSchema = z.object({
   shares: z.array(shareEntrySchema),
 });
 export type ShareList = z.infer<typeof shareListSchema>;
+
+// ---- Import ----
+
+export const IMPORT_MAX_BYTES = 1024 * 1024;
+export const IMPORT_EXTENSIONS = [".md", ".txt"] as const;

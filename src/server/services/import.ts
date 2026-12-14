@@ -1,6 +1,8 @@
 import "server-only";
 import { marked, type Token, type Tokens } from "marked";
 import type { JSONContent } from "@tiptap/react";
+import { IMPORT_EXTENSIONS, IMPORT_MAX_BYTES } from "@/lib/contracts";
+import { PayloadTooLargeError, UnsupportedMediaTypeError, ValidationError } from "@/server/errors";
 
 const DEFAULT_TITLE = "Untitled document";
 const MAX_TITLE_LENGTH = 200;
@@ -165,4 +167,41 @@ export function convertPlainText(source: string, filename: string): ImportedDocu
     title: pickTitle("", filename),
     content: finish(textToParagraphs(normalize(source))),
   };
+}
+
+// Browsers often send an empty or generic type for .md, so the extension decides and the
+// MIME type only rules out files that are clearly something else.
+const ALLOWED_MIME_TYPES = ["text/markdown", "text/x-markdown", "text/plain", ""];
+
+const SUPPORTED_MESSAGE = `Only ${IMPORT_EXTENSIONS.join(" and ")} files can be imported`;
+
+function extensionOf(filename: string): string {
+  const dot = filename.lastIndexOf(".");
+  return dot === -1 ? "" : filename.slice(dot).toLowerCase();
+}
+
+function checkUpload(file: File): void {
+  if (!(IMPORT_EXTENSIONS as readonly string[]).includes(extensionOf(file.name))) {
+    throw new UnsupportedMediaTypeError(SUPPORTED_MESSAGE);
+  }
+  const mime = file.type.split(";")[0].trim().toLowerCase();
+  if (!ALLOWED_MIME_TYPES.includes(mime)) throw new UnsupportedMediaTypeError(SUPPORTED_MESSAGE);
+  if (file.size > IMPORT_MAX_BYTES) throw new PayloadTooLargeError("File is larger than 1 MB");
+  if (file.size === 0) throw new ValidationError("The file is empty");
+}
+
+/** Validates an uploaded file and converts it; nothing is stored or rendered as-is. */
+export async function convertUpload(file: File): Promise<ImportedDocument> {
+  checkUpload(file);
+  const bytes = await file.arrayBuffer();
+  let source: string;
+  try {
+    source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new ValidationError("The file isn't valid UTF-8 text");
+  }
+  if (source.includes("\0")) throw new ValidationError("The file isn't valid UTF-8 text");
+  return extensionOf(file.name) === ".md"
+    ? convertMarkdown(source, file.name)
+    : convertPlainText(source, file.name);
 }
