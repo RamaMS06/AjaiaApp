@@ -26,8 +26,13 @@ export function POST(request: Request) {
 export function DELETE() {
   return handle(async () => {
     const user = await getCurrentUser();
-    if (user) await leaveAllDocuments(user.id);
     await endSession();
+    // Best effort: presence cleanup must never stop someone from signing out (the TTL covers a miss).
+    if (user) {
+      await leaveAllDocuments(user.id).catch((error) =>
+        console.error("Couldn't clear presence on sign-out", error),
+      );
+    }
     return NextResponse.json({ ok: true });
   });
 }
