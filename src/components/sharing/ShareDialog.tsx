@@ -1,8 +1,7 @@
 "use client";
 
-import { Share2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +12,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import type { ShareList, ShareRole } from "@/lib/contracts";
 import { useShareCandidates } from "@/hooks/useShareCandidates";
@@ -25,6 +23,8 @@ import { ShareRow } from "./ShareRow";
 type ShareDialogProps = {
   documentId: string;
   title: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 };
 
 const jsonRequest = (method: string, body: unknown): RequestInit => ({
@@ -33,10 +33,9 @@ const jsonRequest = (method: string, body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-export function ShareDialog({ documentId, title }: ShareDialogProps) {
+export function ShareDialog({ documentId, title, open, onOpenChange }: ShareDialogProps) {
   const router = useRouter();
   const base = `/api/documents/${documentId}/shares`;
-  const [open, setOpen] = useState(false);
   const [list, setList] = useState<ShareList | null>(null);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ShareRole>("editor");
@@ -50,25 +49,30 @@ export function ShareDialog({ documentId, title }: ShareDialogProps) {
     refreshKey: list?.shares.length ?? 0,
   });
 
-  async function loadShares() {
-    const result = await fetchApi(base, undefined, "Couldn't load who has access");
-    if (!result.ok) return setError(result.message);
-    setList(await result.response.json());
-  }
+  // Bumped after every change so the list is fetched again.
+  const [version, setVersion] = useState(0);
 
-  function handleOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next) return;
-    setError(null);
-    void loadShares();
-  }
+  // Whoever opens the dialog (the editor button or the dashboard menu), it shows fresh data.
+  useEffect(() => {
+    if (!open) return;
+    let stale = false;
+    void fetchApi(base, undefined, "Couldn't load who has access").then(async (result) => {
+      if (stale) return;
+      if (!result.ok) return setError(result.message);
+      setError(null);
+      setList(await result.response.json());
+    });
+    return () => {
+      stale = true;
+    };
+  }, [open, base, version]);
 
   // Runs one mutation, then reloads the list; errors stay inline in the dialog.
   async function mutate(url: string, init: RequestInit, fallback: string): Promise<boolean> {
     setPending(true);
     setError(null);
     const result = await fetchApi(url, init, fallback);
-    if (result.ok) await loadShares();
+    if (result.ok) setVersion((current) => current + 1);
     else setError(result.message);
     setPending(false);
     return result.ok;
@@ -99,11 +103,7 @@ export function ShareDialog({ documentId, title }: ShareDialogProps) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" />}>
-        <Share2Icon data-icon="inline-start" />
-        Share
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Share &quot;{title}&quot;</DialogTitle>

@@ -1,9 +1,10 @@
 "use client";
 
-import { MoreHorizontalIcon } from "lucide-react";
+import { MoreHorizontalIcon, Share2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ShareDialog } from "@/components/sharing/ShareDialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,9 +28,10 @@ type DocumentRowMenuProps = {
   title: string;
 };
 
-/** Owner-only actions for one dashboard row. Deleting is permanent, so it asks first. */
+/** Owner-only actions for one dashboard row: share, or delete (permanent, so it asks first). */
 export function DocumentRowMenu({ documentId, title }: DocumentRowMenuProps) {
   const router = useRouter();
+  const [sharing, setSharing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -60,11 +62,16 @@ export function DocumentRowMenu({ documentId, title }: DocumentRowMenuProps) {
           <MoreHorizontalIcon className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => setSharing(true)}>
+            <Share2Icon /> Share…
+          </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>
             Delete…
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <ShareDialog documentId={documentId} title={title} open={sharing} onOpenChange={setSharing} />
 
       <Dialog open={confirming} onOpenChange={(open) => !pending && setConfirming(open)}>
         <DialogContent>
