@@ -1,0 +1,19 @@
+# 1. Carol (no access) on Alice's private document: get / update / delete -> 404 (AC-14)
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+# 2. Same for Bob (no access)
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+# 3. Nonexistent id looks identical to no access
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+# 4. Carol (viewer on Q1 Planning): read ok, write -> 403, delete -> 403 (AC-13)
+{"document":{"id":"doc-q1-planning","title":"Q1 Planning","updatedAt":1797255576000,"ownerName":"Alice","role":"viewer","content":{"type":"doc","content":[{"typ
+{"error":{"code":"forbidden","message":"You have view-only access to this document"}} [403]
+{"error":{"code":"forbidden","message":"Only the owner can delete this document"}} [403]
+# 5. Bob (editor on Q1 Planning): delete -> 403 (AC-16), share -> 403
+{"error":{"code":"forbidden","message":"Only the owner can delete this document"}} [403]
+{"error":{"code":"forbidden","message":"Only the owner can manage sharing"}} [403]
+# 6. Revoke (AC-15): Alice revokes Carol, Carol then gets 404 and the list is empty
+{"ok":true} [200]
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+{"owned":[],"shared":[]} [200]

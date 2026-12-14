@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G4 Sharing and access (G4-01, G4-02 done) |
-| Next task | G4-03 — enforce access everywhere (mostly already in place from G3-01; verify and record as Carol on Alice's private document) |
+| Active gate | G4 Sharing and access (G4-01 to G4-03 done) |
+| Next task | G4-04 — Share dialog UI (wireframe: ARCHITECTURE §7; owner-only button, add / change role / revoke, inline errors) |
 | Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 34 tests) |
 | Last agent / tool | Claude Code |
@@ -144,7 +144,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: list, add (by email + role), change role, revoke; owner only; unknown email / self / duplicate rejected (AC-11, AC-12, AC-15, AC-16)
   - Verify: `npm run verify` + curl as owner and non-owner
   - Evidence: `docs/evidence/g4-02-api.txt`
-- [ ] **G4-03** Enforce access everywhere
+- [x] **G4-03** Enforce access everywhere
   - Files: `src/server/services/documents.ts`
   - Done when: no access → 404; viewer write → 403 (AC-13, AC-14)
   - Verify: curl as Carol on Alice's private document
@@ -231,6 +231,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-05: `useAutosave` (debounced content save, one serialized queue shared with title saves, status, retry, conflict, flush on Back/tab hidden, leave warning) + `SaveStatus`; `DocumentTitle` no longer calls the API; tested in the browser: AC-4, AC-5, AC-6, title+typing interleave, Back flush, viewer | Accepted. Changed: Reload button had to bypass my own leave warning (found while reasoning about real-browser behavior) — added `reload()` to the hook | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-01: `tests/access.test.ts` — 10 tests of `getAccess()` and `canEdit/canDelete/canShare` against an in-memory libSQL DB built from the real schema; pushed G3 commits + `g3-editor` tag first | Accepted. Verified the tests can fail: two deliberate mutations of `access.ts` (shares leaking across documents; editor allowed to delete) were each caught, then the file was restored | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G4-02: shares service (list/add/change role/revoke), `/api/documents/[id]/shares` and `/shares/[userId]` routes, share contracts, shared `tests/helpers/testDb.ts`, `tests/shares.test.ts` (8 tests); curl-tested as Alice/Bob/Carol (14 scenarios) | Accepted. Changed: `POST` only adds (duplicates rejected per AC-12), role change moved to `PATCH /shares/:userId`, so ARCHITECTURE's API table was updated | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G4-03: no code change needed — `documents.ts` already routes every operation through `getAccess()` (done in G3-01). Curl-checked as Carol/Bob/Alice after `db:reset`: no access → 404 on get/update/delete (same body as a nonexistent id), viewer write/delete → 403, editor delete/share → 403, revoke → 404 + empty list | Accepted. Changed: first dev-server start used the wrong port flag (`npm run dev -p`); restarted with `npx next dev -p 3111`; DB reset again afterwards so seed data is clean | — |
 
 ## 4. Issues & decisions
 
