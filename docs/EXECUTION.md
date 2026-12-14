@@ -11,7 +11,7 @@
 | Active gate | G6 Release candidate (G6-01, G6-02 done) |
 | Next task | G6-03 — Production smoke test on the live URL (push + `npx vercel --prod` first, because Vercel did not auto-build the last push; then `db:reset` on production — a deliberate override, see Issues) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 71 tests) |
+| Last `npm run verify` | green (2026-12-14, 69 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -243,6 +243,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner feedback: sign-in showed a frozen "Signing in…" with no motion, no logo. Added `Spinner`, `Brand` (logo mark + wordmark, login page and dashboard header) and `PageLoading` (used by both `loading.tsx`); spinners on Sign in / New document / Import / Delete; `LoginForm` now uses `fetchApi` so a network failure resets the button. Browser-checked: spinner while pending, completes to the dashboard, offline → button resets + toast | Accepted. Changed: the logo is a **placeholder mark** (no official Ajaia asset in the repo); it lives only in `src/components/Brand.tsx` so the official file can replace it | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner request: share dialog user search. `GET /api/documents/:id/share-candidates?q=` (`searchShareCandidates`, owner-only, excludes owner and current collaborators, name/email substring, max 5, LIKE wildcards escaped), `useShareCandidates` (debounced, drops stale responses), `UserSearchInput` (ARIA combobox: arrows, Enter, Escape closes the list before the dialog); 4 tests; browser-checked: suggestions on open, filtering, Enter to pick, add, added person leaves the list, Escape order | Accepted. Changed: Enter on a suggestion fills the field and does not submit, so role can still be chosen before Add | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | Owner requests: (1) "Share…" in the dashboard row menu — `ShareDialog` is now controlled (`open` / `onOpenChange`), the editor button moved to `ShareButton`, list reloads on open via a `version` counter; (2) dark mode on every page (`dark` class on `<html>`, `color-scheme: dark`, toaster fixed to dark, unused `next-themes` removed); (3) real Ajaia wordmark (`public/ajaia-logo.png`, provided by the owner as a URL) replaces the placeholder in `Brand.tsx`. Browser-checked dashboard, editor, share dialog, login, not-found; role change from the dashboard dialog persists | Accepted. Noted: the role select shows the old value for ~0.5 s after a change until the list reloads (minor) | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | Owner feedback: (1) removed the role count chips ("Owner 2 · Editor 1") from the login cards and dashboard header — confusing next to the per-document badges; deleted `RoleSummary`, `getRoleCounts`, `RoleCounts` and their 2 tests; (2) fixed "Signing in…" showing again after sign-out: `LoginForm` kept a plain `pending` flag on a page Next keeps mounted in its cache; the spinner now follows `useTransition`. Browser-checked sign in → sign out → sign in | Accepted. Reverses the earlier role-summary decision; per-document role badges stay | — |
 
 ## 4. Issues & decisions
 
@@ -320,3 +321,5 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Logo asset: `public/ajaia-logo.png` (5 KB, 1068×257) | Downloaded from the URL the owner gave (ajaia.ai static mirror); replaces the placeholder noted earlier | Favicon is still the scaffold default; swap if a square mark is available | — |
 | 2026-12-14 | `ShareDialog` is controlled by its parent | It is opened from two places (editor header, dashboard row menu) | `ShareButton` (editor) and `DocumentRowMenu` own the open state; shares are fetched whenever `open` becomes true | — |
 | 2026-12-14 | Share dialog role select lags ~0.5 s after a role change | The list is refetched after the PATCH instead of patched locally | Cosmetic; could update the list from the PATCH response | — |
+| 2026-12-14 | Role count chips removed again | Owner found them confusing; roles are per document and the rows already show them | Per-document Owner / Editor / Viewer badges are the only role display | — |
+| 2026-12-14 | Login button showed "Signing in…" after sign-out | Next keeps the previously visited `/login` mounted (hidden) with its state | Loading state derived from `useTransition`, so it ends when the navigation ends; rule of thumb: no "pending" flag that outlives a navigation | — |

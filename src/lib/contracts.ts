@@ -68,9 +68,6 @@ export const documentDetailSchema = documentSummarySchema.extend({
 });
 export type DocumentDetail = z.infer<typeof documentDetailSchema>;
 
-/** How many documents a user holds under each role. */
-export type RoleCounts = Record<Role, number>;
-
 export const documentListSchema = z.object({
   owned: z.array(documentSummarySchema),
   shared: z.array(documentSummarySchema),

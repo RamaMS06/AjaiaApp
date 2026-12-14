@@ -1,27 +1,29 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { fetchApi } from "@/lib/fetchApi";
-import { RoleSummary } from "@/components/documents/RoleSummary";
-import type { RoleCounts } from "@/lib/contracts";
 import type { User } from "@/server/db/schema";
 
 type LoginFormProps = {
-  users: (Pick<User, "id" | "name" | "email" | "color"> & { roles: RoleCounts })[];
+  users: Pick<User, "id" | "name" | "email" | "color">[];
 };
 
 export function LoginForm({ users }: LoginFormProps) {
   const router = useRouter();
   const [selectedId, setSelectedId] = useState(users[0]?.id ?? "");
-  const [pending, setPending] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  // The spinner follows the navigation itself. A plain flag would stay true on this page,
+  // which Next keeps mounted in its cache, and show "Signing in…" again after sign-out.
+  const [navigating, startNavigation] = useTransition();
+  const pending = requesting || navigating;
 
   async function continueAs(event: React.FormEvent) {
     event.preventDefault();
-    setPending(true);
+    setRequesting(true);
     const result = await fetchApi(
       "/api/session",
       {
@@ -33,12 +35,14 @@ export function LoginForm({ users }: LoginFormProps) {
     );
     if (!result.ok) {
       toast.error(result.message);
-      setPending(false);
+      setRequesting(false);
       return;
     }
-    // The button keeps its spinner until the dashboard has rendered.
-    router.push("/documents");
-    router.refresh();
+    startNavigation(() => {
+      router.push("/documents");
+      router.refresh();
+    });
+    setRequesting(false);
   }
 
   return (
@@ -66,7 +70,6 @@ export function LoginForm({ users }: LoginFormProps) {
             <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
               {user.email}
             </span>
-            <RoleSummary counts={user.roles} />
           </label>
         ))}
       </fieldset>

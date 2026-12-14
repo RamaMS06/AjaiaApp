@@ -1,11 +1,10 @@
 import "server-only";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type {
   DocumentDetail,
   DocumentList,
   DocumentSummary,
   Role,
-  RoleCounts,
   UpdateDocumentBody,
 } from "@/lib/contracts";
 import { db } from "@/server/db/client";
@@ -50,22 +49,6 @@ export async function listDocuments(userId: string): Promise<DocumentList> {
     owned: owned.map((row) => toSummary(row, "owner")),
     shared: shared.map(({ role, ...row }) => toSummary(row, role)),
   };
-}
-
-export async function getRoleCounts(userId: string): Promise<RoleCounts> {
-  const [owned] = await db
-    .select({ total: count() })
-    .from(documents)
-    .where(eq(documents.ownerId, userId));
-  const shared = await db
-    .select({ role: documentShares.role, total: count() })
-    .from(documentShares)
-    .where(eq(documentShares.userId, userId))
-    .groupBy(documentShares.role);
-
-  const counts: RoleCounts = { owner: owned?.total ?? 0, editor: 0, viewer: 0 };
-  for (const { role, total } of shared) counts[role] = total;
-  return counts;
 }
 
 export async function createDocument(

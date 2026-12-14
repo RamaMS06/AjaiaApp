@@ -124,20 +124,6 @@ describe("listDocuments", () => {
   });
 });
 
-describe("getRoleCounts", () => {
-  it("counts documents per role, with zeros for roles the user does not hold", async () => {
-    expect(await docs.getRoleCounts(ALICE)).toEqual({ owner: 1, editor: 0, viewer: 0 });
-    expect(await docs.getRoleCounts(BOB)).toEqual({ owner: 0, editor: 1, viewer: 0 });
-    expect(await docs.getRoleCounts(CAROL)).toEqual({ owner: 0, editor: 0, viewer: 1 });
-    expect(await docs.getRoleCounts(DAVE)).toEqual({ owner: 0, editor: 0, viewer: 0 });
-  });
-
-  it("follows changes: a new document makes its creator an owner", async () => {
-    await docs.createDocument(DAVE, "Mine");
-    expect(await docs.getRoleCounts(DAVE)).toEqual({ owner: 1, editor: 0, viewer: 0 });
-  });
-});
-
 describe("importDocument", () => {
   const upload = (body: string, name: string) => new File([body], name);
 
