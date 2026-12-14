@@ -60,11 +60,16 @@ export async function addShare(
   const [target] = await db.select().from(users).where(eq(users.email, input.email)).limit(1);
   if (!target) throw new ValidationError("No user found with that email");
   if (target.id === userId) throw new ValidationError("You already own this document");
-  if (await getAccess(target.id, documentId)) {
-    throw new ValidationError(`${target.name} already has access to this document`);
-  }
+  const alreadyShared = new ValidationError(`${target.name} already has access to this document`);
+  if (await getAccess(target.id, documentId)) throw alreadyShared;
 
-  await db.insert(documentShares).values({ documentId, userId: target.id, role: input.role });
+  try {
+    await db.insert(documentShares).values({ documentId, userId: target.id, role: input.role });
+  } catch (error) {
+    // A concurrent request added the same person between the check above and this insert.
+    if (!/UNIQUE|PRIMARY KEY/i.test(String(error) + String((error as Error).cause))) throw error;
+    throw alreadyShared;
+  }
   return {
     userId: target.id,
     name: target.name,

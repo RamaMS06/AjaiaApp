@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { ShareList, ShareRole } from "@/lib/contracts";
+import { fetchApi } from "@/lib/fetchApi";
 import { RoleSelect } from "./RoleSelect";
 import { ShareRow } from "./ShareRow";
 
@@ -25,10 +26,11 @@ type ShareDialogProps = {
   title: string;
 };
 
-async function readError(response: Response, fallback: string): Promise<string> {
-  const body = await response.json().catch(() => null);
-  return body?.error?.message ?? fallback;
-}
+const jsonRequest = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
 
 export function ShareDialog({ documentId, title }: ShareDialogProps) {
   const router = useRouter();
@@ -41,12 +43,9 @@ export function ShareDialog({ documentId, title }: ShareDialogProps) {
   const [pending, setPending] = useState(false);
 
   async function loadShares() {
-    const response = await fetch(base);
-    if (!response.ok) {
-      setError(await readError(response, "Couldn't load who has access"));
-      return;
-    }
-    setList(await response.json());
+    const result = await fetchApi(base, undefined, "Couldn't load who has access");
+    if (!result.ok) return setError(result.message);
+    setList(await result.response.json());
   }
 
   function handleOpenChange(next: boolean) {
@@ -57,25 +56,21 @@ export function ShareDialog({ documentId, title }: ShareDialogProps) {
   }
 
   // Runs one mutation, then reloads the list; errors stay inline in the dialog.
-  async function mutate(request: () => Promise<Response>, fallback: string): Promise<boolean> {
+  async function mutate(url: string, init: RequestInit, fallback: string): Promise<boolean> {
     setPending(true);
     setError(null);
-    const response = await request();
-    if (!response.ok) setError(await readError(response, fallback));
-    else await loadShares();
+    const result = await fetchApi(url, init, fallback);
+    if (result.ok) await loadShares();
+    else setError(result.message);
     setPending(false);
-    return response.ok;
+    return result.ok;
   }
 
   async function addPerson(event: FormEvent) {
     event.preventDefault();
     const ok = await mutate(
-      () =>
-        fetch(base, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, role }),
-        }),
+      base,
+      jsonRequest("POST", { email, role }),
       "Couldn't share the document",
     );
     if (!ok) return;
@@ -85,18 +80,14 @@ export function ShareDialog({ documentId, title }: ShareDialogProps) {
 
   function changeRole(userId: string, next: ShareRole) {
     return mutate(
-      () =>
-        fetch(`${base}/${userId}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role: next }),
-        }),
+      `${base}/${userId}`,
+      jsonRequest("PATCH", { role: next }),
       "Couldn't change the role",
     );
   }
 
   function removePerson(userId: string) {
-    return mutate(() => fetch(`${base}/${userId}`, { method: "DELETE" }), "Couldn't remove access");
+    return mutate(`${base}/${userId}`, { method: "DELETE" }, "Couldn't remove access");
   }
 
   return (

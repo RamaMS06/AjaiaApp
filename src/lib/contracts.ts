@@ -31,7 +31,8 @@ export const documentTitleSchema = z
   .min(1, "Title can't be empty")
   .max(200, "Title must be 200 characters or fewer");
 
-const MAX_CONTENT_CHARS = 1_000_000;
+// Above the 1 MB import limit (JSON wrapping adds overhead) and below Vercel's 4.5 MB request cap.
+export const MAX_CONTENT_CHARS = 2_000_000;
 
 /** TipTap JSON root. Node-level validation is left to TipTap, which drops unknown nodes. */
 export const documentContentSchema = z

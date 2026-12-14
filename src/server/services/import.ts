@@ -1,7 +1,7 @@
 import "server-only";
 import { marked, type Token, type Tokens } from "marked";
 import type { JSONContent } from "@tiptap/react";
-import { IMPORT_EXTENSIONS, IMPORT_MAX_BYTES } from "@/lib/contracts";
+import { IMPORT_EXTENSIONS, IMPORT_MAX_BYTES, MAX_CONTENT_CHARS } from "@/lib/contracts";
 import { PayloadTooLargeError, UnsupportedMediaTypeError, ValidationError } from "@/server/errors";
 
 const DEFAULT_TITLE = "Untitled document";
@@ -180,6 +180,7 @@ const ALLOWED_MIME_TYPES = [
   "",
 ];
 
+const NOT_TEXT_MESSAGE = "The file isn't valid UTF-8 text";
 const SUPPORTED_MESSAGE = `Only ${IMPORT_EXTENSIONS.join(" and ")} files can be imported`;
 
 function extensionOf(filename: string): string {
@@ -205,10 +206,17 @@ export async function convertUpload(file: File): Promise<ImportedDocument> {
   try {
     source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    throw new ValidationError("The file isn't valid UTF-8 text");
+    throw new ValidationError(NOT_TEXT_MESSAGE);
   }
-  if (source.includes("\0")) throw new ValidationError("The file isn't valid UTF-8 text");
-  return extensionOf(file.name) === ".md"
-    ? convertMarkdown(source, file.name)
-    : convertPlainText(source, file.name);
+  if (source.includes("\0")) throw new ValidationError(NOT_TEXT_MESSAGE);
+  const imported =
+    extensionOf(file.name) === ".md"
+      ? convertMarkdown(source, file.name)
+      : convertPlainText(source, file.name);
+  // Markdown can expand a lot (every list item becomes several nodes). A document the editor
+  // could never save again must not be created.
+  if (JSON.stringify(imported.content).length > MAX_CONTENT_CHARS) {
+    throw new PayloadTooLargeError("The file is too large once converted to a document");
+  }
+  return imported;
 }

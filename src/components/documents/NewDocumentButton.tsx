@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { fetchApi } from "@/lib/fetchApi";
 
 export function NewDocumentButton() {
   const router = useRouter();
@@ -12,18 +13,21 @@ export function NewDocumentButton() {
 
   async function createDocument() {
     setPending(true);
-    const response = await fetch("/api/documents", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
+    const result = await fetchApi(
+      "/api/documents",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      },
+      "Couldn't create the document",
+    );
     setPending(false);
-    if (!response.ok) {
-      const body = await response.json().catch(() => null);
-      toast.error(body?.error?.message ?? "Couldn't create the document");
+    if (!result.ok) {
+      toast.error(result.message);
       return;
     }
-    const { document } = await response.json();
+    const { document } = await result.response.json();
     router.push(`/documents/${document.id}`);
   }
 

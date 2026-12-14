@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G6 Release candidate (G6-01 done) |
-| Next task | G6-02 — AI-assisted review (`/code-review` and `/simplify` on the full diff; record findings in `docs/evidence/g6-02-review.md`) |
+| Active gate | G6 Release candidate (G6-01, G6-02 done) |
+| Next task | G6-03 — Production smoke test on the live URL (needs a push to `main` first; then `db:reset` on production — a deliberate override, see Issues) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 53 tests) |
+| Last `npm run verify` | green (2026-12-14, 65 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -185,7 +185,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: loading, not-found, and error boundaries exist for dashboard and editor
   - Verify: manual (bad document id, offline save)
   - Evidence: `docs/evidence/g6-01-states.png` (error boundary), `docs/evidence/g6-01-not-found.png`; offline save: `docs/evidence/g3-05-save-failed.png`
-- [ ] **G6-02** AI-assisted review
+- [x] **G6-02** AI-assisted review
   - Done when: `/code-review` and `/simplify` run on the full diff; findings fixed or recorded with a reason
   - Verify: re-run `npm run verify`
   - Evidence: `docs/evidence/g6-02-review.md`
@@ -238,6 +238,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G5-02: `POST /api/documents/import` (multipart `file` field), `convertUpload()` validation in `import.ts`, `importDocument()` + optional `content` on `createDocument()` in `documents.ts`, `IMPORT_*` constants in contracts, 6 more unit tests; curl-checked 11 scenarios incl. `.pdf`, 1 MB + 1 byte, exactly 1 MB, 3 MB | Accepted. Changed: route checks `requireUser()` before parsing (multipart cannot use a zod body schema, so §5.1 order is adapted); oversized uploads rejected from `Content-Length` before the body is read | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G5-03: `ImportButton` (hidden file input, hint `.md, .txt · max 1 MB`, "Importing…" state, toast errors, opens the new document) mounted next to New document per wireframe ②; tested in the browser by feeding the real input through `DataTransfer`: oversize (client toast), `.pdf` (server 415 toast), `notes.md` (opens editor, formatting intact) | Accepted. Rejected/fixed: the browser test caught a real bug curl missed — a file with no MIME type is sent as `application/octet-stream`, which the server rejected; now allowed (extension still decides) with a regression test | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G6-01: `documents/loading.tsx`, `documents/[id]/loading.tsx`, `documents/error.tsx` (Try again via `retry()`, Back to documents), global `not-found.tsx`; the pages' inline `Suspense` wrappers were replaced by the loading files. Browser-tested: bad id → not found; corrupted stored content → error boundary → fixed data → Try again recovers | Accepted. Rejected/fixed: removing the page-level Suspense first caused a dev "instant navigation" error on the editor route (params read outside a boundary); fixed by adding `[id]/loading.tsx`; also `nativeButton={false}` on link-buttons after a Base UI warning | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G6-02: `/code-review` (high) over `src` + `tests` → 8 findings; `/simplify` → 2 cleanups. Fixed 6 (import/save size mismatch, offline-stuck UI via new `fetchApi`, chunked uploads, concurrent duplicate share, missing documents-service tests, unused dependency); skipped 2 with reasons. 53 → 65 tests; mutation-checked; browser re-checked offline Import / Share | Accepted: all fixes. Rejected/skipped: demoted-editor read-only state and further splitting of `ShareDialog` (recorded in `g6-02-review.md`). Changed: ran the review angles inline rather than spawning agents | — |
 
 ## 4. Issues & decisions
 
@@ -296,3 +297,8 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | One shared not-found for unknown URLs and inaccessible documents | AC-14: existence must not leak | `src/app/not-found.tsx` ("doesn't exist, or you don't have access"); no separate editor variant | — |
 | 2026-12-14 | Error test used deliberately corrupted `content_json` | Simplest realistic server-side throw (`JSON.parse` in `getDocument`) | DB restored with `db:reset` afterwards | — |
 | 2026-12-14 | No automated test for the boundaries | No DOM test setup (see earlier rows) | Manual browser checks recorded above | — |
+| 2026-12-14 | Content save limit raised to 2,000,000 chars and tied to import | Import accepts 1 MB; JSON wrapping made such documents unsaveable at the old 1,000,000 limit | Shared `MAX_CONTENT_CHARS`; import rejects files that expand beyond it; stays below Vercel's 4.5 MB body cap | — |
+| 2026-12-14 | Import requires a declared `Content-Length` | Chunked uploads bypassed the early size check | 400 "The upload must declare its size"; browsers and curl always send it for form uploads | — |
+| 2026-12-14 | Client `fetchApi` helper added (`src/lib/fetchApi.ts`) | Four call sites repeated the same network/error handling (§5 reuse rule: second real use) | Used by ImportButton, NewDocumentButton, ShareDialog; `useAutosave` keeps its own (needs conflict detection) | — |
+| 2026-12-14 | Removed `@tiptap/html`; package renamed `ajaia-docs` | Unused after the converter walked `marked` tokens; scaffold name was a placeholder | Lockfile refreshed | — |
+| 2026-12-14 | Known gap: editor stays editable after the owner demotes or revokes the user mid-session | Editable state is read once at page load | Writes are rejected server-side; candidate "next" item for G7-02 | — |

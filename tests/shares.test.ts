@@ -56,6 +56,14 @@ describe("addShare", () => {
     expect(await getAccess(BOB, "doc-1")).toBe("viewer"); // nothing changed
   });
 
+  it("turns a concurrent duplicate add into a validation error, not a 500", async () => {
+    const add = () => shares.addShare(ALICE, "doc-1", { email: "bob@test.dev", role: "viewer" });
+    const results = await Promise.allSettled([add(), add()]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const failed = results.find((r) => r.status === "rejected");
+    expect(failed).toMatchObject({ reason: { status: 400 } });
+  });
+
   it("is owner-only: an editor gets 403, a stranger gets 404 (AC-16)", async () => {
     await shares.addShare(ALICE, "doc-1", { email: "bob@test.dev", role: "editor" });
     const attempt = { email: "carol@test.dev", role: "viewer" } as const;

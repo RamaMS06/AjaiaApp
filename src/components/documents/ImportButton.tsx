@@ -6,6 +6,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { IMPORT_EXTENSIONS, IMPORT_MAX_BYTES } from "@/lib/contracts";
+import { fetchApi } from "@/lib/fetchApi";
 
 export function ImportButton() {
   const router = useRouter();
@@ -26,14 +27,17 @@ export function ImportButton() {
     setPending(true);
     const body = new FormData();
     body.set("file", file);
-    const response = await fetch("/api/documents/import", { method: "POST", body });
-    if (!response.ok) {
-      const error = await response.json().catch(() => null);
-      toast.error(error?.error?.message ?? "Couldn't import the file");
+    const result = await fetchApi(
+      "/api/documents/import",
+      { method: "POST", body },
+      "Couldn't import the file",
+    );
+    if (!result.ok) {
+      toast.error(result.message);
       setPending(false);
       return;
     }
-    const { document } = await response.json();
+    const { document } = await result.response.json();
     router.push(`/documents/${document.id}`);
   }
 
