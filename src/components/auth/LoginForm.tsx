@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { RoleSummary } from "@/components/documents/RoleSummary";
+import type { RoleCounts } from "@/lib/contracts";
 import type { User } from "@/server/db/schema";
 
 type LoginFormProps = {
-  users: Pick<User, "id" | "name" | "email" | "color">[];
+  users: (Pick<User, "id" | "name" | "email" | "color"> & { roles: RoleCounts })[];
 };
 
 export function LoginForm({ users }: LoginFormProps) {
@@ -55,7 +57,10 @@ export function LoginForm({ users }: LoginFormProps) {
               style={{ backgroundColor: user.color }}
             />
             <span className="font-medium">{user.name}</span>
-            <span className="text-sm text-muted-foreground">{user.email}</span>
+            <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+              {user.email}
+            </span>
+            <RoleSummary counts={user.roles} />
           </label>
         ))}
       </fieldset>

@@ -3,9 +3,10 @@ import { connection } from "next/server";
 import { DocumentList } from "@/components/documents/DocumentList";
 import { ImportButton } from "@/components/documents/ImportButton";
 import { NewDocumentButton } from "@/components/documents/NewDocumentButton";
+import { RoleSummary } from "@/components/documents/RoleSummary";
 import { UserMenu } from "@/components/documents/UserMenu";
 import { getCurrentUser } from "@/server/auth/session";
-import { listDocuments } from "@/server/services/documents";
+import { getRoleCounts, listDocuments } from "@/server/services/documents";
 
 // Read after `await connection()`, so it is a request-time value, not a prerendered one.
 const requestTime = () => Date.now();
@@ -15,13 +16,19 @@ async function Dashboard() {
   const now = requestTime();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const { owned, shared } = await listDocuments(user.id);
+  const [{ owned, shared }, roles] = await Promise.all([
+    listDocuments(user.id),
+    getRoleCounts(user.id),
+  ]);
 
   return (
     <>
       <header className="flex items-center justify-between border-b px-6 py-3">
         <span className="font-semibold">Ajaia Docs</span>
-        <UserMenu user={user} />
+        <div className="flex items-center gap-3">
+          <RoleSummary counts={roles} />
+          <UserMenu user={user} />
+        </div>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6">
         <div className="flex flex-wrap items-center gap-4">

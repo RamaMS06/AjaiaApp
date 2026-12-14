@@ -9,9 +9,9 @@
 | Field | Value |
 |---|---|
 | Active gate | G6 Release candidate (G6-01, G6-02 done) |
-| Next task | G6-03 — Production smoke test on the live URL (needs a push to `main` first; then `db:reset` on production — a deliberate override, see Issues) |
+| Next task | G6-03 — Production smoke test on the live URL (push + `npx vercel --prod` first, because Vercel did not auto-build the last push; then `db:reset` on production — a deliberate override, see Issues) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 65 tests) |
+| Last `npm run verify` | green (2026-12-14, 67 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -239,6 +239,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G5-03: `ImportButton` (hidden file input, hint `.md, .txt · max 1 MB`, "Importing…" state, toast errors, opens the new document) mounted next to New document per wireframe ②; tested in the browser by feeding the real input through `DataTransfer`: oversize (client toast), `.pdf` (server 415 toast), `notes.md` (opens editor, formatting intact) | Accepted. Rejected/fixed: the browser test caught a real bug curl missed — a file with no MIME type is sent as `application/octet-stream`, which the server rejected; now allowed (extension still decides) with a regression test | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G6-01: `documents/loading.tsx`, `documents/[id]/loading.tsx`, `documents/error.tsx` (Try again via `retry()`, Back to documents), global `not-found.tsx`; the pages' inline `Suspense` wrappers were replaced by the loading files. Browser-tested: bad id → not found; corrupted stored content → error boundary → fixed data → Try again recovers | Accepted. Rejected/fixed: removing the page-level Suspense first caused a dev "instant navigation" error on the editor route (params read outside a boundary); fixed by adding `[id]/loading.tsx`; also `nativeButton={false}` on link-buttons after a Base UI warning | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G6-02: `/code-review` (high) over `src` + `tests` → 8 findings; `/simplify` → 2 cleanups. Fixed 6 (import/save size mismatch, offline-stuck UI via new `fetchApi`, chunked uploads, concurrent duplicate share, missing documents-service tests, unused dependency); skipped 2 with reasons. 53 → 65 tests; mutation-checked; browser re-checked offline Import / Share | Accepted: all fixes. Rejected/skipped: demoted-editor read-only state and further splitting of `ShareDialog` (recorded in `g6-02-review.md`). Changed: ran the review angles inline rather than spawning agents | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | Owner feedback after the first live deploy: (1) delete UI — `DocumentRowMenu` ("⋯" → Delete… → confirm dialog) on owner rows; (2) `/login` redirects when already signed in; (3) role summary chips ("Owner 2 · Editor 1") on the login cards and in the dashboard header via `RoleSummary` + `getRoleCounts()` (2 tests). Browser-tested: Cancel keeps the document, Delete removes it, header counts update, shares cascade-deleted | Accepted. Changed: none rejected. Not in the original checklist (the wireframe's "⋯" menu was never built) | — |
 
 ## 4. Issues & decisions
 
@@ -302,3 +303,8 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Client `fetchApi` helper added (`src/lib/fetchApi.ts`) | Four call sites repeated the same network/error handling (§5 reuse rule: second real use) | Used by ImportButton, NewDocumentButton, ShareDialog; `useAutosave` keeps its own (needs conflict detection) | — |
 | 2026-12-14 | Removed `@tiptap/html`; package renamed `ajaia-docs` | Unused after the converter walked `marked` tokens; scaffold name was a placeholder | Lockfile refreshed | — |
 | 2026-12-14 | Known gap: editor stays editable after the owner demotes or revokes the user mid-session | Editable state is read once at page load | Writes are rejected server-side; candidate "next" item for G7-02 | — |
+| 2026-12-14 | Vercel did not auto-build the push of `a4f8a9d` | `vercel ls` showed no new deployment; earlier pushes had built; cause not found (Git integration, not a build failure) | Deployed with `npx vercel --prod` from the project folder (Ready in 35 s, import route live) | — |
+| 2026-12-14 | "Sign out then Continue signs in again" is the designed mock auth | Brief: seeded users, no password; server-side sign-out verified (session 200 → 401) | `/login` now redirects when signed in; switching user = sign out, then pick | — |
+| 2026-12-14 | Roles are per document, so "your roles" are counts | There is no global user role | `RoleSummary` shows how many documents a user holds as Owner / Editor / Viewer (login cards and dashboard header); per-document badges stay on the rows | — |
+| 2026-12-14 | Login page shows every seeded user's role counts without signing in | Demo app, seeded users, no secrets; helps the reviewer choose whom to sign in as | Acceptable for the demo; would be removed with real auth | — |
+| 2026-12-14 | Document delete is owner-only and permanent, behind a confirm dialog | `DELETE /api/documents/:id` already existed (G3-01); FK cascade removes the share rows | UI added; collaborators still cannot leave a shared document (next-step candidate) | — |

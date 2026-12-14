@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { DocumentSummary, Role } from "@/lib/contracts";
 import { Badge } from "@/components/ui/badge";
+import { DocumentRowMenu } from "./DocumentRowMenu";
 
 type DocumentListProps = {
   heading: string;
@@ -40,10 +41,10 @@ export function DocumentList({ heading, documents, emptyMessage, now }: Document
       ) : (
         <ul className="divide-y rounded-lg border">
           {documents.map((document) => (
-            <li key={document.id}>
+            <li key={document.id} className="flex items-center hover:bg-muted/50">
               <Link
                 href={`/documents/${document.id}`}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50"
+                className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3"
               >
                 <span className="min-w-0 flex-1 truncate font-medium">{document.title}</span>
                 <Badge variant={document.role === "owner" ? "secondary" : "outline"}>
@@ -56,6 +57,11 @@ export function DocumentList({ heading, documents, emptyMessage, now }: Document
                   edited {formatEdited(document.updatedAt, now)}
                 </span>
               </Link>
+              {document.role === "owner" ? (
+                <DocumentRowMenu documentId={document.id} title={document.title} />
+              ) : (
+                <span className="mr-2 size-8 shrink-0" aria-hidden />
+              )}
             </li>
           ))}
         </ul>
