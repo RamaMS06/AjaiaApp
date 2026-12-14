@@ -33,8 +33,8 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  Test Files  8 passed (8)
       Tests  74 passed (74)
-   Start at  21:50:22
-   Duration  1.39s (tests 88%, import 10%, transform 1%, worker 1%)
+   Start at  21:53:54
+   Duration  1.47s (tests 89%, import 9%, transform 1%, worker 1%)
 
 
 > ajaia-docs@0.1.0 build
@@ -45,20 +45,20 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 ⚠ Warning: Next.js ignored pnpm-lock.yaml in /Users/p-rama.msugiyanto because it is outside the current Git repository (/Users/p-rama.msugiyanto/Documents/AjaiaApp).
  To use this directory, set `turbopack.root` in your Next.js config.
 
-✓ Running next.config.ts took 22ms
+✓ Running next.config.ts took 17ms
 - Cache Components enabled
 - Partial Prefetching enabled
 
   Creating an optimized production build ...
-✓ Compiled successfully in 406ms
+✓ Compiled successfully in 621ms
   Running TypeScript ...
-  Finished TypeScript in 1657ms ...
+  Finished TypeScript in 1977ms ...
   Collecting page data using 10 workers ...
   Generating static pages using 10 workers (0/10) ...
   Generating static pages using 10 workers (2/10) 
   Generating static pages using 10 workers (4/10) 
   Generating static pages using 10 workers (7/10) 
-✓ Generating static pages using 10 workers (10/10) in 553ms
+✓ Generating static pages using 10 workers (10/10) in 244ms
   Finalizing page optimization ...
 
 Route (app)

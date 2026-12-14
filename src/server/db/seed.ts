@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./client";
-import { documentShares, documents, users } from "./schema";
+import { documentPresence, documentShares, documents, users } from "./schema";
 
 type Node = Record<string, unknown>;
 
@@ -25,6 +25,8 @@ const SEED_USERS = [
   { id: "user-alice", email: "alice@ajaia.dev", name: "Alice", color: "#7c3aed" },
   { id: "user-bob", email: "bob@ajaia.dev", name: "Bob", color: "#0891b2" },
   { id: "user-carol", email: "carol@ajaia.dev", name: "Carol", color: "#ea580c" },
+  { id: "user-arthur", email: "arthur@ajaia.dev", name: "Arthur", color: "#16a34a" },
+  { id: "user-rama", email: "rama@ajaia.dev", name: "Rama", color: "#db2777" },
 ];
 
 const SEED_DOCUMENTS = [
@@ -58,11 +60,14 @@ const SEED_DOCUMENTS = [
 const SEED_SHARES = [
   { documentId: "doc-q1-planning", userId: "user-bob", role: "editor" },
   { documentId: "doc-q1-planning", userId: "user-carol", role: "viewer" },
+  { documentId: "doc-q1-planning", userId: "user-arthur", role: "editor" },
+  { documentId: "doc-q1-planning", userId: "user-rama", role: "viewer" },
   { documentId: "doc-product-brief", userId: "user-alice", role: "editor" },
 ] as const;
 
 async function clearAll() {
-  // Children first: shares and documents reference users.
+  // Children first: presence, shares and documents reference users.
+  await db.delete(documentPresence);
   await db.delete(documentShares);
   await db.delete(documents);
   await db.delete(users);

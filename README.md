@@ -14,11 +14,13 @@ Sign in with one of the seeded accounts (pick one on the login page; there is no
 |---|---|---|
 | Alice | `alice@ajaia.dev` | Owner of the demo documents |
 | Bob | `bob@ajaia.dev` | Editor on Alice's "Product brief" |
-| Carol | `carol@ajaia.dev` | Has no access until Alice shares something |
+| Carol | `carol@ajaia.dev` | Viewer on "Q1 Planning" |
+| Arthur | `arthur@ajaia.dev` | Editor on "Q1 Planning" |
+| Rama | `rama@ajaia.dev` | Viewer on "Q1 Planning" |
 
 Suggested path: as Alice, create a document, format it, click **Share** and add Carol as
 `viewer`; sign out, continue as Carol, and open it (toolbar disabled, "View only" banner).
-Open the same document as two different users to see each other's avatar in the header.
+To see presence, open "Q1 Planning" as two different users at once: use two browsers (or one normal and one private window), because tabs of one browser share the same session.
 
 ## What it does
 
@@ -46,7 +48,7 @@ Requires Node.js 20+.
 npm install
 cp .env.example .env          # local SQLite file, no other setup
 npm run db:push               # create the tables
-npm run db:seed               # Alice, Bob, Carol + demo documents
+npm run db:seed               # Alice, Bob, Carol, Arthur, Rama + demo documents
 npm run dev                   # http://localhost:3000
 ```
 

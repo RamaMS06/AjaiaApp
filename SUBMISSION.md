@@ -12,7 +12,9 @@
 |---|---|---|
 | Alice | `alice@ajaia.dev` | Owns the demo documents |
 | Bob | `bob@ajaia.dev` | Editor on Alice's "Product brief" |
-| Carol | `carol@ajaia.dev` | Has no access until something is shared with her |
+| Carol | `carol@ajaia.dev` | Viewer on "Q1 Planning"; no access to "Private notes" |
+| Arthur | `arthur@ajaia.dev` | Editor on "Q1 Planning" |
+| Rama | `rama@ajaia.dev` | Viewer on "Q1 Planning" |
 
 Quick sharing check (≈ 2 min): as Alice open a document → **Share** → add Carol as viewer → sign out →
 continue as Carol → the document is under "Shared with me", read-only with a "View only" banner.

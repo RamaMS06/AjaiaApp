@@ -20,7 +20,7 @@ export function DocumentPeople({ owner, activeViewers, currentUserId }: Document
   ];
 
   return (
-    <ul aria-label="People in this document" className="flex items-center -space-x-2">
+    <ul aria-label="People in this document" className="flex items-center -space-x-1">
       {entries.map(({ person, active, isOwner }) => {
         const label = [
           person.userId === currentUserId ? `${person.name} (you)` : person.name,
