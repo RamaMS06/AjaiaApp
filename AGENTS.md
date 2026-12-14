@@ -60,7 +60,7 @@ Exact versions are pinned in `package.json`. That file — not memory — is the
 - **Types:** TypeScript strict, no `any`. Derive types from zod (`z.infer`) instead of rewriting them.
 - **Errors:** throw `AppError`; never leave an empty `catch`. Surface user-facing errors as toasts or inline messages.
 - **Comments:** explain *why*, not *what*. No commented-out code.
-- **Reference implementation:** once the first route and the first component exist, new ones follow them. Record their paths here: _route: TBD (G3-01) · component: TBD (G3-02)_.
+- **Reference implementation:** once the first route and the first component exist, new ones follow them. Record their paths here: _route: `src/app/api/documents/route.ts` · component: `src/components/documents/DocumentList.tsx`_.
 - Lint, typecheck, and `npm run verify` enforce what they can; do not rely on remembering these rules.
 
 ## 6. Anti-hallucination rules

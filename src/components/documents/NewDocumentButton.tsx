@@ -23,9 +23,8 @@ export function NewDocumentButton() {
       toast.error(body?.error?.message ?? "Couldn't create the document");
       return;
     }
-    // The editor page (G3-03) will navigate to the new document instead of refreshing.
-    toast.success("Document created");
-    router.refresh();
+    const { document } = await response.json();
+    router.push(`/documents/${document.id}`);
   }
 
   return (
