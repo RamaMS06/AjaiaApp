@@ -21,7 +21,7 @@ type DocumentEditorProps = {
 
 export function DocumentEditor({ document, editable, currentUserId }: DocumentEditorProps) {
   const router = useRouter();
-  const activeViewers = usePresence(document.id);
+  const activeViewers = usePresence(document.id, currentUserId);
   const autosave = useAutosave({
     documentId: document.id,
     initial: { title: document.title, updatedAt: document.updatedAt },

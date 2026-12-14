@@ -72,6 +72,14 @@ describe("presence", () => {
     expect(viewers.map((v) => v.userId)).toEqual([ALICE]);
   });
 
+  it("signing out removes the person from every document", async () => {
+    await presence.recordHeartbeat(ALICE, "doc-1");
+    await presence.recordHeartbeat(BOB, "doc-1");
+    await presence.leaveAllDocuments(BOB);
+    const { viewers } = await presence.listActiveViewers(ALICE, "doc-1");
+    expect(viewers.map((v) => v.userId)).toEqual([ALICE]);
+  });
+
   it("answers not found without access, and records nothing", async () => {
     await expect(presence.recordHeartbeat(CAROL, "doc-1")).rejects.toThrow("Document not found");
     await expect(presence.listActiveViewers(CAROL, "doc-1")).rejects.toThrow("Document not found");

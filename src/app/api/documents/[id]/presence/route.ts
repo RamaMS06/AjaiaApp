@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
-import { handle } from "@/server/api";
+import { presenceBodySchema } from "@/lib/contracts";
+import { handle, parseBody } from "@/server/api";
 import { requireUser } from "@/server/auth/session";
+import { UnauthorizedError } from "@/server/errors";
 import { leaveDocument, recordHeartbeat } from "@/server/services/presence";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-// No body to parse: the document id and the session are the whole input.
-
-export function POST(_request: Request, { params }: RouteContext) {
+export function POST(request: Request, { params }: RouteContext) {
   return handle(async () => {
     const { id } = await params;
+    const body = await parseBody(request, presenceBodySchema);
     const user = await requireUser();
+    // The cookie is shared by every tab of a browser: refuse a tab that thinks it is someone else.
+    if (body.userId !== user.id) throw new UnauthorizedError("You are signed in as someone else");
     return NextResponse.json(await recordHeartbeat(user.id, id));
   });
 }

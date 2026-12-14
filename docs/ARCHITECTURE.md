@@ -74,8 +74,8 @@
 
 ### ADR-09 — Presence via heartbeat table, not WebSockets
 - **Context:** the brief lists "real-time collaboration indicators" as an optional stretch; Vercel serverless cannot hold open connections.
-- **Decision:** `document_presence(document_id, user_id, last_seen_at)`. The open editor POSTs a heartbeat every 10 s (paused in hidden tabs, DELETE on close); a person is "active" if seen in the last 25 s. The same response returns the active list, so there is no separate polling.
-- **Consequences:** no new dependency, works on the free tier, ~10 s latency. Not real-time cursors or live content sync.
+- **Decision:** `document_presence(document_id, user_id, last_seen_at)`. The open editor POSTs a heartbeat every 5 s (paused in hidden tabs) and DELETEs on unmount and on `pagehide`; sign-out clears the user's rows; a person is "active" if seen in the last 15 s (the fallback when a tab dies silently). The heartbeat carries the tab's user id so a stale tab on a shared cookie cannot beat as someone else. The same response returns the active list, so there is no separate polling.
+- **Consequences:** no new dependency, works on the free tier, ~5 s latency. Not real-time cursors or live content sync.
 
 ## 4. Data model
 
@@ -225,7 +225,7 @@ docs/                  ASSIGNMENT, PLAN, EXECUTION, ARCHITECTURE, AI_WORKFLOW, e
 - Mocked auth: anyone can continue as any seeded user, and the login page lists them. Acceptable for a demo; `requireUser()` is the seam for real auth.
 - Last write wins with a conflict message, not a merge: two people typing at once will hit a "reload to continue" prompt.
 - The editor stays editable after an owner demotes or revokes the user mid-session; the server rejects the writes (403/404), but the UI does not react until reload.
-- Presence is polled (~10 s) and shows who is here, not where they are typing.
+- Presence is polled (~5 s) and shows who is here, not where they are typing.
 - The original uploaded file is not stored; unsupported Markdown (links, code, tables) degrades to text.
 - No automated DOM/component tests (Vitest runs in `node`); UI behaviour was checked manually in a browser and recorded in `docs/evidence/`.
 - A collaborator cannot leave a shared document on their own.

@@ -43,7 +43,7 @@ Not included: `node_modules`, `.env`, local database files.
   sections with badges; viewer is read-only; no access gives 404.
 - Stale-save protection (409 with a reload message), validation and error states, delete (owner only).
 - Stretch: collaboration indicators. The editor header always shows the owner, plus avatars of everyone
-  who has the document open (heartbeat-based, ~10 s).
+  who has the document open (heartbeat-based, ~5 s).
 - 74 automated tests; `npm run verify` is green; production smoke test AC-1 → AC-16 passed
   (`docs/evidence/g6-03-smoke.md`).
 

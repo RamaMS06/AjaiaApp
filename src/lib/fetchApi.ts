@@ -1,4 +1,7 @@
-export type ApiResult = { ok: true; response: Response } | { ok: false; message: string };
+export type ApiResult =
+  | { ok: true; response: Response }
+  /** `status` is 0 when the server could not be reached. */
+  | { ok: false; message: string; status: number };
 
 const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
 
@@ -12,9 +15,9 @@ export async function fetchApi(
   fallbackMessage: string,
 ): Promise<ApiResult> {
   const response = await fetch(input, init).catch(() => null);
-  if (!response) return { ok: false, message: UNREACHABLE };
+  if (!response) return { ok: false, message: UNREACHABLE, status: 0 };
   if (response.ok) return { ok: true, response };
 
   const body = await response.json().catch(() => null);
-  return { ok: false, message: body?.error?.message ?? fallbackMessage };
+  return { ok: false, message: body?.error?.message ?? fallbackMessage, status: response.status };
 }

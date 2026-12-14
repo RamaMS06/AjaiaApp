@@ -43,6 +43,11 @@ export async function recordHeartbeat(userId: string, documentId: string): Promi
   return listActiveViewers(userId, documentId);
 }
 
+/** Sign-out: the person is no longer on any document. */
+export async function leaveAllDocuments(userId: string): Promise<void> {
+  await db.delete(documentPresence).where(eq(documentPresence.userId, userId));
+}
+
 /** Called when the editor closes so the avatar disappears at once instead of after the TTL. */
 export async function leaveDocument(userId: string, documentId: string): Promise<void> {
   await requireAccess(userId, documentId);

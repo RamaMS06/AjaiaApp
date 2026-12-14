@@ -32,9 +32,9 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 [2K[1G[✓] Pulling schema from database...
 
  Test Files  8 passed (8)
-      Tests  74 passed (74)
-   Start at  21:53:54
-   Duration  1.47s (tests 89%, import 9%, transform 1%, worker 1%)
+      Tests  75 passed (75)
+   Start at  21:55:56
+   Duration  1.40s (tests 86%, import 10%, transform 3%, worker 1%)
 
 
 > ajaia-docs@0.1.0 build
@@ -50,15 +50,15 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 - Partial Prefetching enabled
 
   Creating an optimized production build ...
-✓ Compiled successfully in 621ms
+✓ Compiled successfully in 702ms
   Running TypeScript ...
-  Finished TypeScript in 1977ms ...
+  Finished TypeScript in 2.8s ...
   Collecting page data using 10 workers ...
   Generating static pages using 10 workers (0/10) ...
   Generating static pages using 10 workers (2/10) 
   Generating static pages using 10 workers (4/10) 
   Generating static pages using 10 workers (7/10) 
-✓ Generating static pages using 10 workers (10/10) in 244ms
+✓ Generating static pages using 10 workers (10/10) in 479ms
   Finalizing page optimization ...
 
 Route (app)
