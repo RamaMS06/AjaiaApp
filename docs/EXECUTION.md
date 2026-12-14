@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G6 Release candidate (G6-01, G6-02 done) |
-| Next task | G6-03 — Production smoke test on the live URL (push + `npx vercel --prod` first, because Vercel did not auto-build the last push; then `db:reset` on production — a deliberate override, see Issues) |
+| Active gate | G6 Release candidate (G6-01, G6-02 done); G7 docs not started |
+| Next task | (1) Confirm the owner's last `npx vercel --prod` is Ready, then run G6-03 (smoke AC-1 to AC-16 on https://ajaia-app-bice.vercel.app; ask before the production `db:reset`). (2) G7-01 README (currently a 29-line draft), G7-02 finalize `docs/ARCHITECTURE.md` (§9 limitations; update ADR-07: token walker, not HTML), G7-03 `docs/AI_WORKFLOW.md` from the session log, G7-05 `SUBMISSION.md`. G7-04 video, G7-06 package are the owner's. Then tag `g6-release` / `g7-submission` |
 | Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 69 tests) |
 | Last agent / tool | Claude Code |
@@ -28,7 +28,7 @@ Known gaps:
 
 ### Open questions
 
-- Product name: keep "Ajaia Docs" or rename (e.g. "Ajaia App")? Also the owner's message about it was cut off ("makesure the Ajaia…").
+- None. (Product name decided 2026-12-14: keep "Ajaia Docs".)
 
 ---
 
@@ -51,7 +51,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 
 ### G1 — Design ready
 
-- [ ] **G1-01** Agent harness
+- [x] **G1-01** Agent harness
   - Files: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`
   - Done when: read order, rules, commands, gate procedure, session protocol documented; pointers contain no rules
   - Verify: read `AGENTS.md`
@@ -326,3 +326,4 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Login button showed "Signing in…" after sign-out | Next keeps the previously visited `/login` mounted (hidden) with its state | Loading state derived from `useTransition`, so it ends when the navigation ends; rule of thumb: no "pending" flag that outlives a navigation | — |
 | 2026-12-14 | Theme: Light / Dark / System, default System | Owner request; supersedes the dark-only decision | Stored in `localStorage` (`theme`) by next-themes; no stored value = follow the OS | — |
 | 2026-12-14 | `next-themes` 0.4.6 re-added (pinned) | It was removed when the app was dark-only; now needed for the switcher, flash-free first paint and OS following | Used only by `ThemeProvider`, `ThemeToggle` and the toaster | — |
+| 2026-12-14 | Product name stays "Ajaia Docs" | Owner decision; resolves the open question | No rename; README, SUBMISSION and the video use it | — |
