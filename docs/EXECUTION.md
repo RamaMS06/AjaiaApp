@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G2 complete — ready to tag `g2-skeleton`; next gate G3 |
-| Next task | G3-01 — document service + API (name the wireframe from ARCHITECTURE §7 before each UI task) |
+| Active gate | G3 Documents and editor (G3-01 done) |
+| Next task | G3-02 — dashboard (wireframe ② in ARCHITECTURE §7; name it before building) |
 | Blockers | None |
-| Last `npm run verify` | green (2026-12-14, 12 tests) |
+| Last `npm run verify` | green (2026-12-14, 16 tests) |
 | Last agent / tool | Claude Code |
 | Updated | 2026-12-14 |
 
@@ -106,7 +106,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 
 ### G3 — Documents and editor
 
-- [ ] **G3-01** Document service + API
+- [x] **G3-01** Document service + API
   - Files: `src/server/services/documents.ts`, `src/app/api/documents/route.ts`, `src/app/api/documents/[id]/route.ts`
   - Done when: list (owned + shared), create, get, update (title/content with `updatedAt` check → 409), delete (owner only); zod-validated
   - Verify: `npm run verify` + curl create/get/update
@@ -224,6 +224,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-04: signed-cookie session (`token.ts`, `session.ts`), `/api/session` GET/POST/DELETE, route wrapper `src/server/api.ts`, login page + `LoginForm`, token tests; smoke-tested with curl and in the browser | Accepted: wireframe ① login layout. Changed: added `GET /api/session` to exercise `requireUser()`. Process note: user questioned building UI before a wireframe — wireframes exist in ARCHITECTURE §7; agreed to name the source wireframe before each UI task | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-05: `GET /api/health` (`select 1`, 503 on failure), checked against the production build | Accepted. Changed: added `await connection()` so Cache Components does not prerender the check at build time | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G2-06: applied schema + seed to production Turso, pushed `main`, Vercel auto-deployed; checked live `/api/health`, login and session cookie; README deploy draft | Accepted. Changed: Vercel Sensitive vars cannot be pulled, so the owner supplied Turso credentials via a git-ignored `.env.production.local` | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G3-01: documents service (list/create/get/update/delete), `/api/documents` routes, document contracts, minimal `getAccess()`; curl-tested as Alice/Bob/Carol | Accepted. Changed: pulled a minimal `access.ts` forward from G4-01 so services never re-implement access (§5.2); stale check made atomic via `WHERE updated_at = base` | — |
 
 ## 4. Issues & decisions
 
@@ -241,3 +242,6 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Login redirects to `/documents`, which 404s | Dashboard is G3-02 | Expected until G3-02 | — |
 | 2026-12-14 | Scaffold fonts not applied (page renders serif) | `globals.css` from the scaffold does not set Geist on `body` | Cosmetic; fix in G3 with the first real layout | — |
 | 2026-12-14 | `vercel env pull` returned placeholders | Production vars are marked Sensitive | Owner filled `.env.production.local` (git-ignored) with Turso URL/token; delete it after G2-06 | — |
+| 2026-12-14 | `access.ts` created in G3-01, not G4-01 | AGENTS §5.2: services must call `getAccess()`; G3-01 needs viewer/editor/owner checks | Minimal `getAccess` + `canEdit/canDelete/canShare` now; G4-01 still owns its unit tests (and any extension) | — |
+| 2026-12-14 | Stale-save check is a conditional UPDATE, not read-then-write | A separate read would race between two editors | `WHERE id = ? AND updated_at = base`; 0 rows affected → 409; new `updatedAt` is `max(now, base+1)` | — |
+| 2026-12-14 | Seed documents have second-granular `updatedAt` | `db:seed` uses the column default | Harmless: clients always echo whatever `updatedAt` the API returned | — |

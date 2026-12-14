@@ -22,3 +22,53 @@ export const loginBodySchema = z.object({
   userId: z.string().min(1),
 });
 export type LoginBody = z.infer<typeof loginBodySchema>;
+
+// ---- Documents ----
+
+export const documentTitleSchema = z
+  .string()
+  .trim()
+  .min(1, "Title can't be empty")
+  .max(200, "Title must be 200 characters or fewer");
+
+const MAX_CONTENT_CHARS = 1_000_000;
+
+/** TipTap JSON root. Node-level validation is left to TipTap, which drops unknown nodes. */
+export const documentContentSchema = z
+  .looseObject({ type: z.literal("doc") })
+  .refine((doc) => JSON.stringify(doc).length <= MAX_CONTENT_CHARS, "Document is too large");
+
+export const createDocumentBodySchema = z.object({
+  title: documentTitleSchema.optional(),
+});
+export type CreateDocumentBody = z.infer<typeof createDocumentBodySchema>;
+
+/** `baseUpdatedAt` is the `updatedAt` the client last saw; a mismatch means a stale save (409). */
+export const updateDocumentBodySchema = z
+  .object({
+    title: documentTitleSchema.optional(),
+    content: documentContentSchema.optional(),
+    baseUpdatedAt: z.number().int(),
+  })
+  .refine((body) => body.title !== undefined || body.content !== undefined, "Nothing to update");
+export type UpdateDocumentBody = z.infer<typeof updateDocumentBodySchema>;
+
+export const documentSummarySchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  role: roleSchema,
+  ownerName: z.string(),
+  updatedAt: z.number(),
+});
+export type DocumentSummary = z.infer<typeof documentSummarySchema>;
+
+export const documentDetailSchema = documentSummarySchema.extend({
+  content: z.record(z.string(), z.unknown()),
+});
+export type DocumentDetail = z.infer<typeof documentDetailSchema>;
+
+export const documentListSchema = z.object({
+  owned: z.array(documentSummarySchema),
+  shared: z.array(documentSummarySchema),
+});
+export type DocumentList = z.infer<typeof documentListSchema>;

@@ -1,0 +1,34 @@
+# 1. unauthenticated
+{"error":{"code":"unauthorized","message":"Please sign in"}} [401]
+# 2. Alice lists (owned + shared)
+{'owned': [('Q1 Planning', 'owner'), ('Private notes', 'owner')], 'shared': [('Product brief', 'editor')]} [200]
+# 3. Carol lists
+{'owned': [], 'shared': [('Q1 Planning', 'viewer')]} [200]
+# 4. Alice creates (default title)
+{"document":{"id":"7ee6eff7-e57a-4fc2-a3f9-63943a2a9ed9","title":"Untitled document","updatedAt":1797254195034,"ownerName":"Alice","role":"owner","content":{…}
+# 5. create with empty title -> 400
+{"error":{"code":"validation_error","message":"Title can't be empty"}} [400]
+# 6. Alice updates title+content
+{"document":{"id":"7ee6eff7-e57a-4fc2-a3f9-63943a2a9ed9","title":"Roadmap","updatedAt":1797254195830,"ownerName":"Alice","role":"owner","content":{"type":"doc","content":[{"type":"heading","attrs":{"level":1},"content":[{"type":"text","text":"Hi","marks":[{"ty
+# 7. stale save (old baseUpdatedAt) -> 409
+{"error":{"code":"conflict","message":"This document changed — reload to continue"}} [409]
+# 8. GET persists formatting
+{"document":{"id":"7ee6eff7-e57a-4fc2-a3f9-63943a2a9ed9","title":"Roadmap","updatedAt":1797254195830,"ownerName":"Alice","role":"owner","content":{"type":"doc","content":[{"type":"heading","attrs":{"level":1},"content":[{"type":"text","text":"Hi","marks":[{"type":"bold"}]}]}]}}} [200]
+# 9. Carol (no access) GET / PATCH / DELETE -> 404
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+# 10. Missing document -> 404
+{"error":{"code":"not_found","message":"Document not found"}} [404]
+# 11. Carol (viewer on Q1) reads ok, PATCH -> 403, DELETE -> 403
+{"document":{"id":"doc-q1-planning","title":"Q1 Planning","updatedAt":1797254188000,"ownerName":"Alice","role":"viewer",
+{"error":{"code":"forbidden","message":"You have view-only access to this document"}} [403]
+{"error":{"code":"forbidden","message":"Only the owner can delete this document"}} [403]
+# 12. Bob (editor on Q1) PATCH ok, DELETE -> 403
+{"document":{"id":"doc-q1-planning","title":"Q1 Planning (Bob)","updatedAt":1797254196112,"ownerName":"Alice","role":"editor","content":{"ty
+{"error":{"code":"forbidden","message":"Only the owner can delete this document"}} [403]
+# 13. invalid JSON / non-doc content -> 400
+{"error":{"code":"validation_error","message":"Invalid input: expected \"doc\""}} [400]
+# 14. Alice deletes her document, then GET -> 404
+{"ok":true} [200]
+{"error":{"code":"not_found","message":"Document not found"}} [404]
