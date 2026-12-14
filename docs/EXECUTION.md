@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G5 File import (G5-01 to G5-03 done) |
-| Next task | G6-01 — Error and loading states (then tag `g5-import`) |
+| Active gate | G6 Release candidate (G6-01 done) |
+| Next task | G6-02 — AI-assisted review (`/code-review` and `/simplify` on the full diff; record findings in `docs/evidence/g6-02-review.md`) |
 | Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 53 tests) |
 | Last agent / tool | Claude Code |
@@ -180,11 +180,11 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 
 ### G6 — Release candidate
 
-- [ ] **G6-01** Error and loading states
+- [x] **G6-01** Error and loading states
   - Files: `src/app/**/loading.tsx`, `src/app/**/error.tsx`, `src/app/**/not-found.tsx`
   - Done when: loading, not-found, and error boundaries exist for dashboard and editor
   - Verify: manual (bad document id, offline save)
-  - Evidence: `docs/evidence/g6-01-states.png`
+  - Evidence: `docs/evidence/g6-01-states.png` (error boundary), `docs/evidence/g6-01-not-found.png`; offline save: `docs/evidence/g3-05-save-failed.png`
 - [ ] **G6-02** AI-assisted review
   - Done when: `/code-review` and `/simplify` run on the full diff; findings fixed or recorded with a reason
   - Verify: re-run `npm run verify`
@@ -237,6 +237,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G5-01: `src/server/services/import.ts` (`convertMarkdown`, `convertPlainText`), `samples/notes.md` + `samples/plain.txt`, `tests/import.test.ts` (12 tests, incl. loading the output into the real TipTap schema); mutation-checked (H3 clamp) | Accepted. Changed: walks `marked` tokens instead of Markdown → HTML → JSON (ADR-07) so no DOM is needed on the server; added text-node merging and canonical mark order after the schema round-trip test showed differences; my first round-trip assertion compared a node with itself — rewritten | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G5-02: `POST /api/documents/import` (multipart `file` field), `convertUpload()` validation in `import.ts`, `importDocument()` + optional `content` on `createDocument()` in `documents.ts`, `IMPORT_*` constants in contracts, 6 more unit tests; curl-checked 11 scenarios incl. `.pdf`, 1 MB + 1 byte, exactly 1 MB, 3 MB | Accepted. Changed: route checks `requireUser()` before parsing (multipart cannot use a zod body schema, so §5.1 order is adapted); oversized uploads rejected from `Content-Length` before the body is read | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G5-03: `ImportButton` (hidden file input, hint `.md, .txt · max 1 MB`, "Importing…" state, toast errors, opens the new document) mounted next to New document per wireframe ②; tested in the browser by feeding the real input through `DataTransfer`: oversize (client toast), `.pdf` (server 415 toast), `notes.md` (opens editor, formatting intact) | Accepted. Rejected/fixed: the browser test caught a real bug curl missed — a file with no MIME type is sent as `application/octet-stream`, which the server rejected; now allowed (extension still decides) with a regression test | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G6-01: `documents/loading.tsx`, `documents/[id]/loading.tsx`, `documents/error.tsx` (Try again via `retry()`, Back to documents), global `not-found.tsx`; the pages' inline `Suspense` wrappers were replaced by the loading files. Browser-tested: bad id → not found; corrupted stored content → error boundary → fixed data → Try again recovers | Accepted. Rejected/fixed: removing the page-level Suspense first caused a dev "instant navigation" error on the editor route (params read outside a boundary); fixed by adding `[id]/loading.tsx`; also `nativeButton={false}` on link-buttons after a Base UI warning | — |
 
 ## 4. Issues & decisions
 
@@ -290,3 +291,8 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Upload MIME veto must allow `application/octet-stream` | Multipart sends it for files whose browser MIME type is empty (common for `.md`); curl did not reproduce this | Added to the allowlist; unit test added; found by the G5-03 browser test | — |
 | 2026-12-14 | Client also checks the 1 MB limit | Avoids uploading a huge file just to be rejected | Server remains the authority; both use `IMPORT_MAX_BYTES` from contracts | — |
 | 2026-12-14 | Native file chooser not driven in the browser test | The built-in browser has no file-chooser tool | Files were injected into the real `<input type=file>` with `DataTransfer` + a `change` event, which runs the same component code path | — |
+| 2026-12-14 | This Next.js version passes `retry` (not `reset`) to `error.tsx` | Checked in `node_modules/next/dist/docs` and the installed `.d.ts`, per AGENTS §6 | `error.tsx` uses `retry()` | — |
+| 2026-12-14 | Each route segment that reads `params` / runtime data needs its own `loading.tsx` | Cache Components' instant-navigation check flagged `/documents/[id]` when only the parent `/documents` had one | `loading.tsx` at both `documents/` and `documents/[id]/` | — |
+| 2026-12-14 | One shared not-found for unknown URLs and inaccessible documents | AC-14: existence must not leak | `src/app/not-found.tsx` ("doesn't exist, or you don't have access"); no separate editor variant | — |
+| 2026-12-14 | Error test used deliberately corrupted `content_json` | Simplest realistic server-side throw (`JSON.parse` in `getDocument`) | DB restored with `db:reset` afterwards | — |
+| 2026-12-14 | No automated test for the boundaries | No DOM test setup (see earlier rows) | Manual browser checks recorded above | — |

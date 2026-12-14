@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { DocumentList } from "@/components/documents/DocumentList";
 import { ImportButton } from "@/components/documents/ImportButton";
 import { NewDocumentButton } from "@/components/documents/NewDocumentButton";
@@ -47,9 +46,6 @@ async function Dashboard() {
 }
 
 export default function DocumentsPage() {
-  return (
-    <Suspense fallback={<p className="p-6 text-sm text-muted-foreground">Loading…</p>}>
-      <Dashboard />
-    </Suspense>
-  );
+  // The route's loading.tsx is the Suspense boundary for this runtime data.
+  return <Dashboard />;
 }

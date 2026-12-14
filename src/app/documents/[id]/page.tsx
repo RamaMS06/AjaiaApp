@@ -1,5 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import { Suspense } from "react";
 import { DocumentEditor } from "@/components/editor/DocumentEditor";
 import { canEdit } from "@/server/services/access";
 import { getCurrentUser } from "@/server/auth/session";
@@ -26,9 +25,6 @@ async function EditorView({ params }: PageProps<"/documents/[id]">) {
 }
 
 export default function EditorPage(props: PageProps<"/documents/[id]">) {
-  return (
-    <Suspense fallback={<p className="p-6 text-sm text-muted-foreground">Loading…</p>}>
-      <EditorView {...props} />
-    </Suspense>
-  );
+  // The route's loading.tsx is the Suspense boundary for this runtime data.
+  return <EditorView {...props} />;
 }
