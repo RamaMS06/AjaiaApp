@@ -20,7 +20,7 @@ Sign in with one of the seeded accounts (pick one on the login page; there is no
 
 Suggested path: as Alice, create a document, format it, click **Share** and add Carol as
 `viewer`; sign out, continue as Carol, and open it (toolbar disabled, "View only" banner).
-To see presence, open "Q1 Planning" as two different users at once: use two browsers (or one normal and one private window), because tabs of one browser share the same session.
+Sign-in is a cookie per browser: to be two users at once, use two browsers (or a normal and a private window). Signing in as someone else in another tab switches every tab of that browser.
 
 ## What it does
 
@@ -34,8 +34,7 @@ To see presence, open "Q1 Planning" as two different users at once: use two brow
 - **Sharing:** the owner shares by email (with name search) as `viewer` or `editor`, changes a
   role, or revokes access. The dashboard separates **My documents** from **Shared with me** with
   Owner / Editor / Viewer badges.
-- **Presence:** the document header always shows the owner's avatar, plus everyone who has the
-  document open right now (green dot).
+- **Owner:** the document header always shows the owner's avatar and name.
 - **Safety:** a stale save is rejected ("This document changed — reload to continue"); a document
   you cannot access answers 404, never 403.
 - Light / dark / system theme.

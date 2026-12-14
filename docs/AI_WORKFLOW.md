@@ -50,8 +50,8 @@ AI is only as reliable as the context it is given, so the project is run from ve
 
 ## 5. How I verified correctness, UX, and reliability
 
-- **Automated:** 74 Vitest tests (access policy, shares, documents service, import, session token,
-  errors, presence). I checked that tests can fail by *mutating* the code under test (e.g. leaking
+- **Automated:** 69 Vitest tests (access policy, shares, documents service, import, session token,
+  errors). I checked that tests can fail by *mutating* the code under test (e.g. leaking
   shares across documents, letting editors delete, restoring an old size limit) and confirming a failure.
 - **Gate:** `npm run verify` on a clean checkout before any task was checked; it once failed
   from a clean `.next` and I fixed `typecheck` to run `next typegen` first.

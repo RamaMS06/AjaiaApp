@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./client";
-import { documentPresence, documentShares, documents, users } from "./schema";
+import { documentShares, documents, users } from "./schema";
 
 type Node = Record<string, unknown>;
 
@@ -66,8 +66,7 @@ const SEED_SHARES = [
 ] as const;
 
 async function clearAll() {
-  // Children first: presence, shares and documents reference users.
-  await db.delete(documentPresence);
+  // Children first: shares and documents reference users.
   await db.delete(documentShares);
   await db.delete(documents);
   await db.delete(users);

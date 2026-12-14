@@ -21,13 +21,7 @@ async function EditorView({ params }: PageProps<"/documents/[id]">) {
   if (!user) redirect("/login");
   const document = await loadDocument(user.id, id);
 
-  return (
-    <DocumentEditor
-      document={document}
-      editable={canEdit(document.role)}
-      currentUserId={user.id}
-    />
-  );
+  return <DocumentEditor document={document} editable={canEdit(document.role)} />;
 }
 
 export default function EditorPage(props: PageProps<"/documents/[id]">) {

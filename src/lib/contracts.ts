@@ -111,19 +111,6 @@ export const shareListSchema = z.object({
 });
 export type ShareList = z.infer<typeof shareListSchema>;
 
-// ---- Presence ----
-
-/** People who have the document open right now (heartbeat seen recently). */
-export const presenceListSchema = z.object({ viewers: z.array(personSchema) });
-export type PresenceList = z.infer<typeof presenceListSchema>;
-
-/** Says which user the tab believes it is, so a stale tab cannot beat as whoever signed in next. */
-export const presenceBodySchema = z.object({ userId: z.string().min(1) });
-
-export const PRESENCE_HEARTBEAT_MS = 5_000;
-/** A person counts as active for this long after their last heartbeat (two missed beats; the fallback when a tab dies without saying goodbye). */
-export const PRESENCE_TTL_MS = 15_000;
-
 // ---- Import ----
 
 export const IMPORT_MAX_BYTES = 1024 * 1024;

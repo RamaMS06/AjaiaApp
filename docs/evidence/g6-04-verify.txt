@@ -24,17 +24,15 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
 [⣷] Pulling schema from database...
 [⣷] Pulling schema from database...
-[⣷] Pulling schema from database...
-[2K[1G[✓] Pulling schema from database...
 [2K[1G[✓] Pulling schema from database...
 [2K[1G[✓] Pulling schema from database...
 [⣷] Pulling schema from database...
 [2K[1G[✓] Pulling schema from database...
 
- Test Files  8 passed (8)
-      Tests  75 passed (75)
-   Start at  22:00:12
-   Duration  1.51s (tests 88%, import 10%, transform 1%, worker 1%)
+ Test Files  7 passed (7)
+      Tests  69 passed (69)
+   Start at  22:06:51
+   Duration  1.38s (tests 84%, import 13%, transform 2%, worker 1%)
 
 
 > ajaia-docs@0.1.0 build
@@ -45,27 +43,26 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 ⚠ Warning: Next.js ignored pnpm-lock.yaml in /Users/p-rama.msugiyanto because it is outside the current Git repository (/Users/p-rama.msugiyanto/Documents/AjaiaApp).
  To use this directory, set `turbopack.root` in your Next.js config.
 
-✓ Running next.config.ts took 18ms
+✓ Running next.config.ts took 17ms
 - Cache Components enabled
 - Partial Prefetching enabled
 
   Creating an optimized production build ...
-✓ Compiled successfully in 592ms
+✓ Compiled successfully in 395ms
   Running TypeScript ...
-  Finished TypeScript in 2.3s ...
+  Finished TypeScript in 2.0s ...
   Collecting page data using 10 workers ...
   Generating static pages using 10 workers (0/10) ...
   Generating static pages using 10 workers (2/10) 
   Generating static pages using 10 workers (4/10) 
   Generating static pages using 10 workers (7/10) 
-✓ Generating static pages using 10 workers (10/10) in 408ms
+✓ Generating static pages using 10 workers (10/10) in 403ms
   Finalizing page optimization ...
 
 Route (app)
 ┌ ○ /_not-found
 ├ ƒ /api/documents
 ├ ƒ /api/documents/[id]
-├ ƒ /api/documents/[id]/presence
 ├ ƒ /api/documents/[id]/share-candidates
 ├ ƒ /api/documents/[id]/shares
 ├ ƒ /api/documents/[id]/shares/[userId]

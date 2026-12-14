@@ -42,9 +42,7 @@ Not included: `node_modules`, `.env`, local database files.
 - Sharing: owner shares by email as viewer or editor, changes the role, revokes; owned vs shared
   sections with badges; viewer is read-only; no access gives 404.
 - Stale-save protection (409 with a reload message), validation and error states, delete (owner only).
-- Stretch: collaboration indicators. The editor header always shows the owner, plus avatars of everyone
-  who has the document open (heartbeat-based, ~5 s).
-- 74 automated tests; `npm run verify` is green; production smoke test AC-1 → AC-16 passed
+- 69 automated tests; `npm run verify` is green; production smoke test AC-1 → AC-16 passed
   (`docs/evidence/g6-03-smoke.md`).
 
 ## What is incomplete
@@ -53,7 +51,8 @@ Not included: `node_modules`, `.env`, local database files.
 - Concurrent edits are last-write-wins with a conflict message, not a live merge.
 - An open editor does not react when the owner demotes or revokes the user until reload (the server still rejects the write).
 - `.docx` is not supported; unsupported Markdown (links, code, tables) degrades to plain text.
-- Presence shows who is here, not their cursor.
+- No collaboration indicators (who is viewing) and no live sync: a "who is viewing" heartbeat was built and removed because shared-cookie tabs made it unreliable.
+- Sessions are one cookie per browser: signing in as another user in a second tab switches the first tab too.
 - UI is checked manually in a browser, with no automated component or end-to-end tests.
 
 ## What I would build next (2–4 more hours)
