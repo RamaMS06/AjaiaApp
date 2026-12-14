@@ -2,26 +2,17 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import type { DocumentDetail } from "@/lib/contracts";
+import type { TitleResult } from "@/hooks/useAutosave";
 
 type DocumentTitleProps = {
-  documentId: string;
   title: string;
-  /** The `updatedAt` this client last saw; the server rejects the save if it is stale. */
-  baseUpdatedAt: number;
   editable: boolean;
-  onSaved: (document: DocumentDetail) => void;
+  onSave: (title: string) => Promise<TitleResult>;
 };
 
 const MAX_LENGTH = 200;
 
-export function DocumentTitle({
-  documentId,
-  title,
-  baseUpdatedAt,
-  editable,
-  onSaved,
-}: DocumentTitleProps) {
+export function DocumentTitle({ title, editable, onSave }: DocumentTitleProps) {
   const [value, setValue] = useState(title);
   const [saving, setSaving] = useState(false);
   // Escape blurs the input, and blur saves; this flag stops that blur from saving the discarded edit.
@@ -42,21 +33,11 @@ export function DocumentTitle({
     }
 
     setSaving(true);
-    const response = await fetch(`/api/documents/${documentId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: next, baseUpdatedAt }),
-    });
+    const result = await onSave(next);
     setSaving(false);
-
-    if (!response.ok) {
-      const body = await response.json().catch(() => null);
-      toast.error(body?.error?.message ?? "Couldn't rename the document");
-      return setValue(title);
-    }
-    const { document }: { document: DocumentDetail } = await response.json();
-    setValue(document.title);
-    onSaved(document);
+    if (result.ok) return setValue(result.title);
+    toast.error(result.message);
+    setValue(title);
   }
 
   return (

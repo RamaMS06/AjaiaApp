@@ -3,25 +3,29 @@
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import type { DocumentDetail } from "@/lib/contracts";
+import { useAutosave, type TitleResult } from "@/hooks/useAutosave";
 import { DocumentTitle } from "./DocumentTitle";
 import { Editor } from "./Editor";
+import { SaveStatus } from "./SaveStatus";
 
 type DocumentEditorProps = {
   document: DocumentDetail;
   editable: boolean;
 };
 
-/** Owns the document's latest `title` and `updatedAt`, which every save must echo back. */
 export function DocumentEditor({ document, editable }: DocumentEditorProps) {
   const router = useRouter();
-  const [current, setCurrent] = useState({ title: document.title, updatedAt: document.updatedAt });
+  const autosave = useAutosave({
+    documentId: document.id,
+    initial: { title: document.title, updatedAt: document.updatedAt },
+  });
 
-  function handleSaved(saved: DocumentDetail) {
-    setCurrent({ title: saved.title, updatedAt: saved.updatedAt });
+  async function renameDocument(next: string): Promise<TitleResult> {
+    const result = await autosave.saveTitle(next);
     // The dashboard is a Server Component; refresh so its list shows the new title.
-    router.refresh();
+    if (result.ok) router.refresh();
+    return result;
   }
 
   return (
@@ -35,15 +39,21 @@ export function DocumentEditor({ document, editable }: DocumentEditorProps) {
           <ArrowLeftIcon className="size-4" />
           Back
         </Link>
-        <DocumentTitle
-          documentId={document.id}
-          title={current.title}
-          baseUpdatedAt={current.updatedAt}
-          editable={editable}
-          onSaved={handleSaved}
-        />
+        <DocumentTitle title={autosave.title} editable={editable} onSave={renameDocument} />
+        {editable && (
+          <SaveStatus
+            status={autosave.status}
+            message={autosave.message}
+            onRetry={autosave.retry}
+            onReload={autosave.reload}
+          />
+        )}
       </header>
-      <Editor initialContent={document.content} editable={editable} />
+      <Editor
+        initialContent={document.content}
+        editable={editable}
+        onContentChange={autosave.changeContent}
+      />
     </>
   );
 }

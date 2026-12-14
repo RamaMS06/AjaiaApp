@@ -8,8 +8,8 @@
 
 | Field | Value |
 |---|---|
-| Active gate | G3 Documents and editor (G3-01..G3-04 done) |
-| Next task | G3-05 — autosave + save status (reuse `DocumentEditor`'s `updatedAt` state; AC-4/5/6) |
+| Active gate | G4 Sharing and access (G3 complete, tagged `g3-editor`) |
+| Next task | G4-01 — `getAccess()` unit tests (the function already exists from G3-01; add tests for owner/editor/viewer/null + capabilities) |
 | Blockers | None |
 | Last `npm run verify` | green (2026-12-14, 16 tests) |
 | Last agent / tool | Claude Code |
@@ -126,7 +126,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
   - Done when: AC-2
   - Verify: manual, including empty title
   - Evidence: `docs/evidence/g3-04-rename.png`
-- [ ] **G3-05** Autosave + status
+- [x] **G3-05** Autosave + status
   - Files: `src/hooks/useAutosave.ts`, `src/components/editor/SaveStatus.tsx`
   - Done when: debounced save, "Saving… / Saved / Couldn't save — Retry", unsaved-changes warning, 409 message (AC-4, AC-5, AC-6)
   - Verify: edit → refresh → content and formatting persist
@@ -228,6 +228,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-02: dashboard per wireframe ② (header + user menu, New document, My documents / Shared with me with role badges, empty states); Nunito Sans everywhere; Toaster mounted; checked in browser as Alice and Carol | Accepted. Changed: `Date.now()` moved out of `DocumentList` (prop `now`, set after `connection()`) after Next flagged it; `/` redirect moved to `next.config.ts`; font fix (`--font-sans` was self-referential) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-03: editor page + TipTap editor + toolbar per wireframe ③ (Bold/Italic/Underline, H1–H3, lists, undo/redo, shortcuts, aria-labels); New document now opens the editor; checked in the browser as Alice and Carol | Accepted. Changed: StarterKit trimmed (no link/code/blockquote/strike/rule) so the schema stays small; viewer gets a disabled toolbar and non-editable content now (banner still G4-05) | — |
 | 2026-12-14 | Claude Code (Sonnet 5.5) | G3-04: editable title (`DocumentTitle`) + `DocumentEditor` shell that owns title/`updatedAt`; checked in the browser as Alice, Bob (editor), Carol (viewer) | Accepted. Rejected/fixed: my first version saved the discarded edit on Escape (blur ran with a stale value) — caught in the browser test, fixed with a `cancelled` ref | — |
+| 2026-12-14 | Claude Code (Sonnet 5.5) | G3-05: `useAutosave` (debounced content save, one serialized queue shared with title saves, status, retry, conflict, flush on Back/tab hidden, leave warning) + `SaveStatus`; `DocumentTitle` no longer calls the API; tested in the browser: AC-4, AC-5, AC-6, title+typing interleave, Back flush, viewer | Accepted. Changed: Reload button had to bypass my own leave warning (found while reasoning about real-browser behavior) — added `reload()` to the hook | — |
 
 ## 4. Issues & decisions
 
@@ -258,3 +259,7 @@ Legend — **Files**: what the task may touch · **Done when**: exit criteria (A
 | 2026-12-14 | Escape saved the discarded title | `Escape` called `setValue(title)` then `blur()`; the blur handler ran before the state update, so it saw the typed text | `cancelled` ref makes the next blur skip saving; re-tested: server keeps the old title | — |
 | 2026-12-14 | `DocumentEditor` client shell added (not in the G3-04 file list) | Title and (in G3-05) autosave must share the latest `updatedAt`; no global store allowed (§5.7) | State lives in `DocumentEditor`; `DocumentTitle` takes `baseUpdatedAt` + `onSaved`; G3-05 passes the same pair to `useAutosave` | — |
 | 2026-12-14 | No automated test for `DocumentTitle` | Vitest runs in `node` only; no DOM/component test setup | Covered by the manual browser checks and the API tests; revisit if a DOM test env is added | — |
+| 2026-12-14 | Title and content saves share one hook and one queue | Each save bumps `updatedAt`; two parallel requests would 409 each other | `useAutosave` runs saves one at a time and reads the latest version inside the queue; verified by renaming while a content save was pending | — |
+| 2026-12-14 | Explicit Reload must not trigger the leave warning | In the conflict state the unsaved-changes `beforeunload` is active, so a real browser would prompt on a deliberate click | Hook exposes `reload()` which sets a `leaving` ref the warning checks | — |
+| 2026-12-14 | No automated test for `useAutosave` | Vitest runs in `node` with no DOM / React testing setup; adding one is a new dependency | Covered by the browser scenarios above; the server-side stale-save logic is covered by the API checks (G3-01). Candidate for G6 if time allows | — |
+| 2026-12-14 | Status text is "Couldn't save" + Retry button (no em dash) | Matches AC-5 wording ("Couldn't save" with a retry action) | Kept | — |

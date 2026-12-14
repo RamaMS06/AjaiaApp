@@ -1,12 +1,13 @@
 "use client";
 
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Toolbar } from "./Toolbar";
 
 type EditorProps = {
   initialContent: Record<string, unknown>;
   editable: boolean;
+  onContentChange: (content: JSONContent) => void;
 };
 
 // Only what the product needs; the schema drops everything else (ADR-02).
@@ -22,13 +23,14 @@ const extensions = [
   }),
 ];
 
-export function Editor({ initialContent, editable }: EditorProps) {
+export function Editor({ initialContent, editable, onContentChange }: EditorProps) {
   const editor = useEditor({
     extensions,
     content: initialContent,
     editable,
     // Required for SSR: the editor mounts on the client only, avoiding hydration mismatch.
     immediatelyRender: false,
+    onUpdate: ({ editor }) => onContentChange(editor.getJSON()),
     editorProps: {
       attributes: { class: "tiptap", "aria-label": "Document content", role: "textbox" },
     },
